@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 询盘 - 1688 数字员工</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+    /* ========== 页面基础 ========== */
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--text-lg);
+      line-height: var(--leading-relaxed);
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== 布局覆盖（无 topbar） ========== */
+    .sidebar { padding-top: var(--space-8); }
+    .main-content {
+      margin-top: 0;
+      padding: var(--space-10) var(--space-14) var(--space-16);
+      /* 在侧边栏右侧的剩余空间内居中 */
+      margin-left: max(var(--sidebar-width), calc((100vw + var(--sidebar-width) - var(--content-max-w)) / 2));
+      margin-right: auto;
+    }
+
+    /* ========== 页面标题 ========== */
+    .page-header-area {
+      margin-bottom: var(--space-7);
+    }
+    .page-header-area__title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: var(--font-bold);
+      color: var(--text-primary);
+      margin: 0 0 var(--space-7);
+    }
+
+    /* ========== 标签页导航 ========== */
+    .tabs {
+      display: flex;
+      gap: var(--space-1);
+      border-bottom: 1px solid var(--glass-border);
+      margin-bottom: var(--space-10);
+    }
+    .tab {
+      padding: var(--space-3) var(--space-7);
+      font-size: var(--text-md);
+      font-weight: var(--font-medium);
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all var(--duration-normal) var(--ease-out);
+      cursor: pointer;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+    .tab:hover { color: var(--text-primary); }
+    .tab.active {
+      color: var(--accent-orange);
+      border-bottom-color: var(--accent-orange);
+    }
+
+    /* ========== 询盘列表 ========== */
+    .inquiry-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== 询盘卡片 ========== */
+    .inquiry-card {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-10);
+      padding: var(--space-8) var(--space-5);
+      border-bottom: 1px solid var(--glass-border);
+      transition: background var(--duration-normal) var(--ease-out);
+      opacity: 0;
+      animation: slide-up 0.4s var(--ease-out) forwards;
+    }
+    .inquiry-card:nth-child(1) { animation-delay: 0.05s; }
+    .inquiry-card:nth-child(2) { animation-delay: 0.1s; }
+    .inquiry-card:nth-child(3) { animation-delay: 0.15s; }
+    .inquiry-card:nth-child(4) { animation-delay: 0.2s; }
+    .inquiry-card:last-child { border-bottom: none; }
+    .inquiry-card:hover { background: var(--bg-secondary); border-radius: var(--radius-md); }
+
+    /* 来源区（标签 + 描述 + 缩略图） */
+    .inquiry-card__source {
+      flex-shrink: 0;
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .inquiry-card__label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      color: var(--text-primary);
+    }
+    .inquiry-card__tag {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--accent-orange);
+      background: var(--accent-orange-soft);
+      border-radius: var(--radius-pill);
+    }
+    .inquiry-card__desc-text {
+      font-size: var(--text-md);
+      color: var(--text-muted);
+      line-height: var(--leading-relaxed);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .inquiry-card__thumb {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .inquiry-card__thumb-placeholder {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .inquiry-card__thumb-placeholder svg {
+      width: 28px;
+      height: 28px;
+      color: var(--text-muted);
+      opacity: 0.4;
+    }
+    .inquiry-card__source-row {
+      display: flex;
+      gap: var(--space-5);
+    }
+    .inquiry-card__source-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 状态区 */
+    .inquiry-card__status {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding-top: 2px;
+    }
+    .inquiry-card__status-text {
+      font-size: var(--text-md);
+      color: var(--text-muted);
+    }
+    .inquiry-card__status-text strong {
+      color: var(--accent-orange);
+      font-weight: var(--font-semibold);
+    }
+
+    /* 结果商品区 */
+    .inquiry-card__results {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      gap: var(--space-5);
+      overflow-x: auto;
+      padding-bottom: var(--space-2);
+    }
+    .inquiry-card__results::-webkit-scrollbar { height: 3px; }
+    .inquiry-card__results::-webkit-scrollbar-track { background: transparent; }
+    .inquiry-card__results::-webkit-scrollbar-thumb { background: var(--bg-tertiary); border-radius: 2px; }
+
+    .product-card {
+      flex-shrink: 0;
+      width: 110px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      cursor: pointer;
+      transition: transform var(--duration-fast) var(--ease-out);
+    }
+    .product-card:hover { transform: translateY(-2px); }
+    .product-card__img {
+      width: 110px;
+      height: 80px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      object-fit: cover;
+    }
+    .product-card__img-placeholder {
+      width: 110px;
+      height: 80px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-card__img-placeholder svg {
+      width: 24px;
+      height: 24px;
+      color: var(--text-muted);
+      opacity: 0.3;
+    }
+    .product-card__name {
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-card__price {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--accent-orange);
+    }
+
+    /* 时间戳 */
+    .inquiry-card__time {
+      flex-shrink: 0;
+      font-size: var(--text-base);
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    /* ========== 响应式 ========== */
+    @media (max-width: 1100px) {
+      .inquiry-card__source { width: 200px; }
+      .product-card { width: 96px; }
+      .product-card__img,
+      .product-card__img-placeholder { width: 96px; height: 68px; }
+    }
+
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .main-content { margin-left: 0; padding: var(--space-7); }
+      .inquiry-card {
+        flex-direction: column;
+        gap: var(--space-5);
+      }
+      .inquiry-card__source { width: 100%; }
+      .inquiry-card__results { width: 100%; }
+      .inquiry-card__time { align-self: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 网格纹理 -->
+  <div class="grid-overlay"></div>
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="home-logo">Ai</div>
+    <nav class="sidebar__nav">
+      <a class="sidebar__item" href="index.html">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>首页</span>
+      </a>
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <span>选品专员</span>
+      </a>
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+        </svg>
+        <span>采购专员</span>
+      </a>
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+        <span>补货专员</span>
+      </a>
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>服务专员</span>
+      </a>
+      <a class="sidebar__item active" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span>询盘结果</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main-content">
+
+    <!-- 页面标题 -->
+    <div class="page-header-area">
+      <h1 class="page-header-area__title">AI 询盘</h1>
+    </div>
+
+    <!-- 标签页 -->
+    <div class="tabs">
+      <button class="tab active">全部询盘</button>
+      <button class="tab">正在询盘</button>
+      <button class="tab">完成询盘</button>
+      <button class="tab">终止询盘</button>
+    </div>
+
+    <!-- 询盘列表 -->
+    <div class="inquiry-list">
+
+      <!-- 询盘卡片 1 -->
+      <div class="inquiry-card">
+        <div class="inquiry-card__source">
+          <div class="inquiry-card__label">
+            商品推荐：<span class="inquiry-card__tag">运动鞋</span>
+          </div>
+          <div class="inquiry-card__source-row">
+            <div class="inquiry-card__thumb-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </div>
+            <div class="inquiry-card__source-info">
+              <div class="inquiry-card__desc-text">经典低帮跑步运动鞋透气网面轻便训练鞋男女同款</div>
+            </div>
+          </div>
+        </div>
+        <div class="inquiry-card__status">
+          <div class="inquiry-card__status-text">已为您经过询盘 <strong>17</strong> 件商品</div>
+        </div>
+        <div class="inquiry-card__results">
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">透气网面运动鞋轻便</div>
+            <div class="product-card__price">&yen;42.00</div>
+          </div>
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">飞织透气跑步鞋男款</div>
+            <div class="product-card__price">&yen;38.50</div>
+          </div>
+        </div>
+        <div class="inquiry-card__time">2023年8月25日</div>
+      </div>
+
+      <!-- 询盘卡片 2 -->
+      <div class="inquiry-card">
+        <div class="inquiry-card__source">
+          <div class="inquiry-card__label">
+            商品推荐：<span class="inquiry-card__tag">运动鞋</span>
+          </div>
+          <div class="inquiry-card__source-row">
+            <div class="inquiry-card__thumb-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </div>
+            <div class="inquiry-card__source-info">
+              <div class="inquiry-card__desc-text">新款高帮篮球鞋防滑耐磨缓震气垫男士运动鞋</div>
+            </div>
+          </div>
+        </div>
+        <div class="inquiry-card__status">
+          <div class="inquiry-card__status-text">已为您经过询盘 <strong>17</strong> 件商品</div>
+        </div>
+        <div class="inquiry-card__results">
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">篮球鞋气垫高帮男款</div>
+            <div class="product-card__price">&yen;42.00</div>
+          </div>
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">缓震耐磨运动篮球鞋</div>
+            <div class="product-card__price">&yen;55.00</div>
+          </div>
+        </div>
+        <div class="inquiry-card__time">2023年8月24日</div>
+      </div>
+
+      <!-- 询盘卡片 3 -->
+      <div class="inquiry-card">
+        <div class="inquiry-card__source">
+          <div class="inquiry-card__label">
+            商品推荐：<span class="inquiry-card__tag">运动鞋</span>
+          </div>
+          <div class="inquiry-card__source-row">
+            <div class="inquiry-card__thumb-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </div>
+            <div class="inquiry-card__source-info">
+              <div class="inquiry-card__desc-text">户外越野跑步鞋防水登山鞋男女款四季通用</div>
+            </div>
+          </div>
+        </div>
+        <div class="inquiry-card__status">
+          <div class="inquiry-card__status-text">已为您经过询盘 <strong>17</strong> 件商品</div>
+        </div>
+        <div class="inquiry-card__results">
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">防水越野登山跑鞋</div>
+            <div class="product-card__price">&yen;68.00</div>
+          </div>
+        </div>
+        <div class="inquiry-card__time">2023年8月23日</div>
+      </div>
+
+      <!-- 询盘卡片 4（展开更多结果） -->
+      <div class="inquiry-card">
+        <div class="inquiry-card__source">
+          <div class="inquiry-card__label">
+            采购推荐：<span class="inquiry-card__tag">跑步鞋</span>
+          </div>
+          <div class="inquiry-card__source-row">
+            <div class="inquiry-card__thumb-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </div>
+            <div class="inquiry-card__source-info">
+              <div class="inquiry-card__desc-text">商业采购批量询价专业跑步鞋多品牌对比</div>
+            </div>
+          </div>
+        </div>
+        <div class="inquiry-card__status">
+          <div class="inquiry-card__status-text">已为您经过询盘 <strong>347</strong> 件商品</div>
+        </div>
+        <div class="inquiry-card__results">
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">弹力网面运动跑鞋</div>
+            <div class="product-card__price">&yen;148.00</div>
+          </div>
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">4K厚底增高跑鞋男</div>
+            <div class="product-card__price">&yen;12.00</div>
+          </div>
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">超轻飞织减震跑步鞋</div>
+            <div class="product-card__price">&yen;165.00</div>
+          </div>
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">碳板竞速马拉松跑鞋</div>
+            <div class="product-card__price">&yen;148.00</div>
+          </div>
+          <div class="product-card">
+            <div class="product-card__img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <div class="product-card__name">复古联名款跑步鞋</div>
+            <div class="product-card__price">&yen;14.80</div>
+          </div>
+        </div>
+        <div class="inquiry-card__time">2023年8月20日</div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // 标签页切换
+    document.querySelectorAll('.tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>

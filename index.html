@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1688 数字员工</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+    /* ========== 页面基础 ========== */
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: var(--leading-relaxed);
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== 布局覆盖（无 topbar） ========== */
+    .sidebar {
+      padding-top: var(--space-8);
+    }
+
+    .main-content {
+      margin-top: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: var(--space-16) var(--space-24);
+    }
+
+    /* ========== 页面标题（左上角） ========== */
+    .page-title {
+      position: fixed;
+      top: 14px;
+      left: calc(var(--sidebar-width) + 20px);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      z-index: 10;
+    }
+
+    /* ========== 页面专属样式（首页） ========== */
+
+    /* ========== 功能卡片容器 ========== */
+    .home-cards {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: var(--content-max-w);
+    }
+
+    /* ========== 功能卡片 ========== */
+    .home-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-14);
+      padding: var(--space-16) var(--space-10);
+      border-radius: var(--radius-lg);
+      transition: background var(--duration-normal) var(--ease-out);
+      cursor: pointer;
+      /* 入场动画 */
+      opacity: 0;
+      animation: slide-up 0.5s var(--ease-out) forwards;
+    }
+    .home-card:nth-child(1) { animation-delay: 0.1s; }
+    .home-card:nth-child(3) { animation-delay: 0.2s; }
+    .home-card:nth-child(5) { animation-delay: 0.3s; }
+
+    .home-card:hover {
+      background: var(--bg-secondary);
+    }
+
+    .home-card:hover .home-card__cta {
+      color: var(--accent-orange);
+    }
+
+    .home-card:hover .home-card__cta-arrow {
+      transform: translateX(4px);
+    }
+
+    /* 序号区 */
+    .home-card__number {
+      flex-shrink: 0;
+      width: 100px;
+      text-align: center;
+    }
+
+    .home-card__seq {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: var(--font-bold);
+      color: var(--bg-tertiary);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .home-card__category {
+      font-size: var(--text-base);
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 主体区 */
+    .home-card__body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .home-card__intro {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .home-card__avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .home-card__avatar svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .home-card__desc {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      line-height: var(--leading-relaxed);
+    }
+
+    .home-card__title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: var(--font-bold);
+      color: var(--text-primary);
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      margin: 0;
+    }
+
+    /* CTA 区 */
+    .home-card__cta {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--text-primary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color var(--duration-normal) var(--ease-out);
+    }
+
+    .home-card__cta-arrow {
+      display: inline-block;
+      transition: transform var(--duration-normal) var(--ease-out);
+    }
+
+    /* 分割线 */
+    .home-divider {
+      border: none;
+      height: 1px;
+      background: var(--glass-border);
+      margin: 0 var(--space-10);
+    }
+
+    /* ========== 响应式 ========== */
+    @media (max-width: 1100px) {
+      .home-card {
+        gap: var(--space-10);
+        padding: var(--space-14) var(--space-7);
+      }
+      .home-card__title {
+        font-size: 26px;
+      }
+      .home-card__seq {
+        font-size: 44px;
+      }
+      .home-card__number {
+        width: 80px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .main-content {
+        margin-left: 0;
+        padding: var(--space-10) var(--space-7);
+      }
+      .page-title {
+        left: 16px;
+      }
+      .home-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-5);
+        padding: var(--space-10) var(--space-5);
+      }
+      .home-card__number {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-3);
+        width: auto;
+      }
+      .home-card__seq {
+        font-size: 32px;
+      }
+      .home-card__title {
+        font-size: 22px;
+      }
+      .home-card__cta {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 网格纹理 -->
+  <div class="grid-overlay"></div>
+
+  <!-- 页面标题 -->
+  <div class="page-title">首页</div>
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <!-- AI Logo -->
+    <div class="home-logo">Ai</div>
+
+    <!-- 导航 -->
+    <nav class="sidebar__nav">
+      <!-- 首页（激活） -->
+      <a class="sidebar__item active" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>首页</span>
+      </a>
+
+      <!-- 选品专员 -->
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <span>选品专员</span>
+      </a>
+
+      <!-- 采购专员 -->
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+        </svg>
+        <span>采购专员</span>
+      </a>
+
+      <!-- 补货专员 -->
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/>
+          <polyline points="1 20 1 14 7 14"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+        <span>补货专员</span>
+      </a>
+
+      <!-- 服务专员 -->
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>服务专员</span>
+      </a>
+
+      <!-- 询盘结果 -->
+      <a class="sidebar__item" href="#">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span>询盘结果</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="main-content">
+    <div class="home-cards">
+
+      <!-- 卡片 01: 商机 -->
+      <div class="home-card">
+        <div class="home-card__number">
+          <div class="home-card__seq">01</div>
+          <div class="home-card__category">商机</div>
+        </div>
+        <div class="home-card__body">
+          <div class="home-card__intro">
+            <div class="home-card__avatar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="1.8" stroke-linecap="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <span class="home-card__desc">告诉我关注品类，商机商机帮你</span>
+          </div>
+          <h2 class="home-card__title">持续盯市场、锁商机</h2>
+        </div>
+        <a class="home-card__cta" href="#">
+          开始找商机 <span class="home-card__cta-arrow">&rarr;</span>
+        </a>
+      </div>
+
+      <hr class="home-divider">
+
+      <!-- 卡片 02: 采购 -->
+      <div class="home-card">
+        <div class="home-card__number">
+          <div class="home-card__seq">02</div>
+          <div class="home-card__category">采购</div>
+        </div>
+        <div class="home-card__body">
+          <div class="home-card__intro">
+            <div class="home-card__avatar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="1.8" stroke-linecap="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <span class="home-card__desc">还在为找品询盘发愁？采购专员帮你</span>
+          </div>
+          <h2 class="home-card__title">智能找挑、高效询盘</h2>
+        </div>
+        <a class="home-card__cta" href="#">
+          开启一键采购 <span class="home-card__cta-arrow">&rarr;</span>
+        </a>
+      </div>
+
+      <hr class="home-divider">
+
+      <!-- 卡片 03: 补货 -->
+      <div class="home-card">
+        <div class="home-card__number">
+          <div class="home-card__seq">03</div>
+          <div class="home-card__category">补货</div>
+        </div>
+        <div class="home-card__body">
+          <div class="home-card__intro">
+            <div class="home-card__avatar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="1.8" stroke-linecap="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <span class="home-card__desc">一不小心就断货？补货专员帮你</span>
+          </div>
+          <h2 class="home-card__title">智能监控库存，补货全自动</h2>
+        </div>
+        <a class="home-card__cta" href="#">
+          开始智能补货 <span class="home-card__cta-arrow">&rarr;</span>
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

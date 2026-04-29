@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年度述职报告</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700;800;900&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  :root{
+    --black:#1d1d1f;
+    --g1:#424245;
+    --g2:#6e6e73;
+    --g3:#86868b;
+    --g4:#d2d2d7;
+    --g5:#f5f5f7;
+    --white:#ffffff;
+    --up:#30d158;
+  }
+
+  html,body{
+    width:100%;height:100%;overflow:hidden;
+    font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--black);color:var(--white);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── Deck ── */
+  .deck{position:relative;width:100vw;height:100vh}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:60px 80px 76px;
+    opacity:0;transform:scale(0.98);
+    transition:opacity .5s ease,transform .5s ease;
+    pointer-events:none;overflow:hidden;
+  }
+  .slide.active{opacity:1;transform:scale(1);pointer-events:auto}
+  .slide.exit{opacity:0;transform:scale(1.01)}
+
+  /* ── Two themes ── */
+  .slide.dk{background:var(--black);color:var(--white)}
+  .slide.lt{background:var(--white);color:var(--black)}
+
+  /* ── Typography ── */
+  .eyebrow{
+    font-size:13px;font-weight:600;letter-spacing:.5px;
+    margin-bottom:12px;
+  }
+  .dk .eyebrow{color:var(--g3)}
+  .lt .eyebrow{color:var(--g3)}
+
+  .hero{
+    font-size:clamp(40px,5.5vw,72px);font-weight:800;
+    line-height:1.08;letter-spacing:-.025em;text-align:center;max-width:900px;
+  }
+  .hero .sub{font-weight:400;display:block;margin-top:8px}
+  .dk .hero .sub{color:var(--g3)}
+  .lt .hero .sub{color:var(--g2)}
+
+  .title{
+    font-size:clamp(30px,3.8vw,52px);font-weight:700;
+    line-height:1.1;letter-spacing:-.02em;
+  }
+  .title.center{text-align:center}
+  .title.sm{font-size:clamp(26px,3vw,40px)}
+
+  .sub{font-size:clamp(16px,1.8vw,20px);line-height:1.5;max-width:640px}
+  .dk .sub{color:var(--g3)} .lt .sub{color:var(--g2)}
+  .sub.center{text-align:center}
+
+  h3{font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+  .dk h3{color:var(--white)} .lt h3{color:var(--black)}
+
+  .body{font-size:14px;line-height:1.65}
+  .dk .body{color:#a1a1a6} .lt .body{color:var(--g2)}
+
+  .sec{text-align:center;margin-bottom:32px}
+  .sec .sub{margin:4px auto 0}
+
+  /* ── Layout ── */
+  .col{display:flex;flex-direction:column} .row{display:flex}
+  .g8{gap:8px}.g12{gap:12px}.g16{gap:16px}.g20{gap:20px}.g24{gap:24px}.g32{gap:32px}
+  .ac{align-items:center}.jc{justify-content:center}
+  .split{display:flex;gap:48px;width:100%;max-width:1120px;align-items:center}
+  .split>*{flex:1;min-width:0}
+
+  /* ── Cards ── */
+  .cg{display:grid;gap:16px;width:100%;max-width:1120px}
+  .cg2{grid-template-columns:repeat(2,1fr)}
+  .cg3{grid-template-columns:repeat(3,1fr)}
+
+  .card{border-radius:18px;padding:26px;position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.2,0,0,1)}
+  .card:hover{transform:translateY(-2px)}
+  .dk .card{background:rgba(255,255,255,.06)}
+  .lt .card{background:var(--white);box-shadow:0 1px 8px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.04)}
+
+  .card-top{position:absolute;top:0;left:0;right:0;height:3px;border-radius:18px 18px 0 0;background:var(--g3)}
+
+  /* ── Mockup placeholder ── */
+  .mockup{
+    border-radius:18px;overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center;min-height:200px;
+  }
+  .dk .mockup{background:rgba(255,255,255,.04)}
+  .lt .mockup{background:var(--g5)}
+  .mockup img{width:100%;height:100%;object-fit:cover;display:block}
+  .mockup .ph{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;padding:32px;text-align:center;width:100%;height:100%;min-height:inherit;
+  }
+  .ph-icon{
+    width:44px;height:44px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .dk .ph-icon{background:rgba(255,255,255,.08);color:var(--g3)}
+  .lt .ph-icon{background:var(--g4);color:var(--g3)}
+  .ph-label{font-size:13px;font-weight:500}
+  .dk .ph-label{color:var(--g3)} .lt .ph-label{color:var(--g3)}
+  .ph-hint{font-size:11px}
+  .dk .ph-hint{color:rgba(255,255,255,.15)} .lt .ph-hint{color:var(--g4)}
+  .mockup.tall{min-height:320px}.mockup.short{min-height:160px}
+
+  /* ── Metrics ── */
+  .metric{display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+  .mnum{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-bottom:6px;font-variant-numeric:tabular-nums}
+  .dk .mnum{color:var(--white)} .lt .mnum{color:var(--black)}
+  .mlbl{font-size:13px;font-weight:500;text-align:center}
+  .dk .mlbl{color:var(--g3)} .lt .mlbl{color:var(--g3)}
+
+  /* ── Data rows ── */
+  .dr{display:flex;align-items:center;justify-content:space-between;padding:11px 0}
+  .dk .dr{border-bottom:1px solid rgba(255,255,255,.06)}
+  .lt .dr{border-bottom:1px solid rgba(0,0,0,.06)}
+  .dr:last-child{border-bottom:none}
+  .dl{font-size:14px}.dk .dl{color:#a1a1a6}.lt .dl{color:var(--g2)}
+  .dv{font-size:15px;font-weight:700;color:var(--up)}
+
+  /* ── Pills ── */
+  .pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 12px;border-radius:100px}
+  .dk .pill{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+  .lt .pill{background:var(--g5);color:var(--g2)}
+
+  /* ── Callout ── */
+  .callout{padding:18px 22px;border-radius:14px}
+  .dk .callout{background:rgba(255,255,255,.05)}
+  .lt .callout{background:var(--g5)}
+  .callout p{font-size:15px;line-height:1.6}
+  .dk .callout p{color:rgba(255,255,255,.7)} .lt .callout p{color:var(--g1)}
+  .dk .callout strong{color:var(--white)} .lt .callout strong{color:var(--black)}
+
+  /* ── Step flow ── */
+  .step-flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center}
+  .step-box{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;white-space:nowrap}
+  .dk .step-box{background:rgba(255,255,255,.06)} .lt .step-box{background:var(--g5)}
+  .snum{width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .dk .snum{background:rgba(255,255,255,.2);color:var(--white)} .lt .snum{background:var(--black);color:var(--white)}
+  .step-arrow{font-size:16px;padding:0 5px}.dk .step-arrow{color:rgba(255,255,255,.15)}.lt .step-arrow{color:var(--g4)}
+
+  /* ── Progress bar ── */
+  .pbar{height:5px;border-radius:3px;overflow:hidden;width:100%}
+  .dk .pbar{background:rgba(255,255,255,.08)} .lt .pbar{background:var(--g5)}
+  .pbar .fill{height:100%;border-radius:3px;background:var(--white);transition:width 1s ease}
+  .lt .pbar .fill{background:var(--black)}
+
+  /* ── Showcase grid ── */
+  .showcase{display:grid;gap:16px;width:100%;max-width:1120px}
+  .showcase.g3{grid-template-columns:repeat(3,1fr)}
+  .showcase .mockup{aspect-ratio:16/10}
+
+  /* ── Anim ── */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .slide.active .fi{animation:fadeUp .45s ease both}
+  .slide.active .fi1{animation-delay:.04s}
+  .slide.active .fi2{animation-delay:.1s}
+  .slide.active .fi3{animation-delay:.18s}
+  .slide.active .fi4{animation-delay:.26s}
+
+  /* ── Nav ── */
+  .nav-bar{
+    position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:10px;padding:6px 14px;
+    background:rgba(28,28,30,.82);backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid rgba(255,255,255,.08);border-radius:100px;z-index:100;
+  }
+  .nbtn{
+    width:34px;height:34px;border:none;border-radius:50%;
+    background:transparent;color:var(--g3);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s;
+  }
+  .nbtn:hover{background:rgba(255,255,255,.1);color:var(--white)}
+  .nbtn:disabled{opacity:.2;cursor:default}
+  .ndots{display:flex;gap:5px;align-items:center}
+  .ndot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);cursor:pointer;transition:all .3s}
+  .ndot.active{background:var(--white);transform:scale(1.5)}
+  .nctr{font-size:12px;color:var(--g3);font-weight:500;min-width:40px;text-align:center}
+
+  .kbd-hint{
+    position:fixed;bottom:72px;left:50%;transform:translateX(-50%);
+    font-size:11px;color:rgba(255,255,255,.2);z-index:99;display:flex;gap:6px;align-items:center;
+  }
+  .kbd{padding:1px 6px;border:1px solid rgba(255,255,255,.15);border-radius:3px;font-family:monospace;font-size:10px}
+
+  .fs-btn{
+    position:fixed;top:16px;right:16px;z-index:101;
+    width:32px;height:32px;border:1px solid rgba(255,255,255,.1);border-radius:8px;
+    background:rgba(28,28,30,.6);backdrop-filter:blur(8px);
+    color:var(--g3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;
+  }
+  .fs-btn:hover{background:rgba(255,255,255,.1);color:var(--white)}
+
+  @media(max-width:960px){
+    .slide{padding:36px 28px 64px}
+    .cg3{grid-template-columns:repeat(2,1fr)}
+    .split{flex-direction:column;gap:24px}
+    .hero{font-size:36px}.mnum{font-size:36px}
+    .showcase.g3{grid-template-columns:repeat(2,1fr)}
+  }
+
+  /* ── nav adapt for light slides ── */
+  .nav-bar.light-mode{
+    background:rgba(255,255,255,.82);border-color:rgba(0,0,0,.08);
+  }
+  .nav-bar.light-mode .nbtn{color:var(--g2)}
+  .nav-bar.light-mode .nbtn:hover{background:var(--g5);color:var(--black)}
+  .nav-bar.light-mode .ndot{background:var(--g4)}
+  .nav-bar.light-mode .ndot.active{background:var(--black)}
+  .nav-bar.light-mode .nctr{color:var(--g3)}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ═══ 0: Cover ═══ -->
+<div class="slide dk active" data-i="0">
+  <div class="col ac g20">
+    <div class="eyebrow fi fi1">Annual Review</div>
+    <div class="hero fi fi2">设计驱动增长<span class="sub">用研体系从0到1</span></div>
+    <div class="sub center fi fi3">1688 设计团队 & 用研团队负责人&ensp;/&ensp;S2 述职</div>
+  </div>
+</div>
+
+<!-- ═══ 1: 核心成果概览 ═══ -->
+<div class="slide dk" data-i="1">
+  <div class="sec fi fi1">
+    <div class="eyebrow">Overview</div>
+    <div class="title center">核心成果一览</div>
+  </div>
+  <div class="row g16 jc fi fi2" style="flex-wrap:wrap;max-width:1120px;">
+    <div class="metric"><div class="mnum" data-count="23.77" data-prefix="+" data-suffix="%">0</div><div class="mlbl">首页全引导 GMV</div></div>
+    <div class="metric"><div class="mnum" data-count="23" data-suffix="x">0</div><div class="mlbl">私域 GMV 提升</div></div>
+    <div class="metric"><div class="mnum" data-count="361" data-prefix="+" data-suffix="%">0</div><div class="mlbl">AI 询盘裂变</div></div>
+    <div class="metric"><div class="mnum" data-count="10" data-suffix="x">0</div><div class="mlbl">用研反馈回收提升</div></div>
+    <div class="metric"><div class="mnum" data-count="30" data-prefix=">" data-suffix="万">0</div><div class="mlbl">年节约招募成本</div></div>
+  </div>
+  <div class="row g8 jc fi fi3" style="margin-top:28px;flex-wrap:wrap;">
+    <span class="pill">设计驱动增长</span>
+    <span class="pill">AI 能力 1.0 → 3.0</span>
+    <span class="pill">用研基建从0到1</span>
+    <span class="pill">AI 工作方式转型</span>
+  </div>
+</div>
+
+<!-- ═══ 2: 设计三大方向 ═══ -->
+<div class="slide dk" data-i="2">
+  <div class="sec fi fi1">
+    <div class="eyebrow">Design</div>
+    <div class="title center">三大核心方向</div>
+    <div class="sub center">S2 完成策略制定到落地验证的全链路设计</div>
+  </div>
+  <div class="cg cg3 fi fi2">
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:14px;">&#128270;</div>
+      <h3>公域搜推体验优化</h3>
+      <p class="body">主导首页分发效率与搜索动线体验升级，融合多模态 AI 重塑信息架构与导购效率</p>
+    </div>
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:14px;">&#128260;</div>
+      <h3>私域复访复购提升</h3>
+      <p class="body">货源管理阵地从0到1搭建，常采补货、旺铺交易全链路复购体验升级</p>
+    </div>
+    <div class="card">
+      <div style="font-size:28px;margin-bottom:14px;">&#129302;</div>
+      <h3>AI 买家工作台建设</h3>
+      <p class="body">输出十余版方案，从1.0到3.0迭代，设计先行、产品跟进的驱动模式</p>
+    </div>
+  </div>
+  <div class="callout fi fi3" style="margin-top:24px;max-width:860px;text-align:center;">
+    <p>AI 动线改造、商机表达、货盘管理、供应商管理 — <strong>均由设计主导并推动落地</strong></p>
+  </div>
+</div>
+
+<!-- ═══ 3: 公域搜推 + 设计稿 ═══ -->
+<div class="slide dk" data-i="3">
+  <div class="split fi fi1">
+    <div class="col g20">
+      <div>
+        <div class="eyebrow">Design / 公域搜推</div>
+        <div class="title sm">首页 & 搜索<br>体验升级</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px;">首页数据</h3>
+        <div class="dr"><span class="dl">全引导 GMV</span><span class="dv">+23.77%</span></div>
+        <div class="dr"><span class="dl">UV-CTR</span><span class="dv">+1.732%</span></div>
+        <div class="dr"><span class="dl">活跃人天</span><span class="dv">+0.81%</span></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px;">品搜数据</h3>
+        <div class="dr"><span class="dl">活跃人天</span><span class="dv">+0.223%</span></div>
+        <div class="dr"><span class="dl">直引导成交关系对数</span><span class="dv">+0.43%</span></div>
+      </div>
+      <p class="body" style="font-size:12px;">均正向强显著</p>
+    </div>
+    <div class="col g16">
+      <div class="mockup tall" style="border-radius:18px;" id="mock-search-1">
+        <div class="ph"><div class="ph-icon">&#127912;</div><div class="ph-label">首页设计稿</div><div class="ph-hint">替换为 homepage-redesign.png</div></div>
+      </div>
+      <div class="mockup short" style="border-radius:18px;" id="mock-search-2">
+        <div class="ph"><div class="ph-icon">&#128270;</div><div class="ph-label">搜索页设计稿</div><div class="ph-hint">替换为 search-redesign.png</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 4: 私域复购 + 设计稿 ═══ -->
+<div class="slide dk" data-i="4">
+  <div class="split fi fi1">
+    <div class="col g16">
+      <div class="mockup tall" style="border-radius:18px;" id="mock-private-1">
+        <div class="ph"><div class="ph-icon">&#128230;</div><div class="ph-label">货源管理设计稿</div><div class="ph-hint">替换为 supply-management.png</div></div>
+      </div>
+      <div class="mockup short" style="border-radius:18px;" id="mock-private-2">
+        <div class="ph"><div class="ph-icon">&#128260;</div><div class="ph-label">常采补货设计稿</div><div class="ph-hint">替换为 replenish-v2.png</div></div>
+      </div>
+    </div>
+    <div class="col g20">
+      <div>
+        <div class="eyebrow">Design / 私域复购</div>
+        <div class="title sm">货源管理从0到1</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px;">货源管理阵地</h3>
+        <div class="dr"><span class="dl">模块效率 vs 原中控</span><span class="dv">+34%</span></div>
+        <div class="dr"><span class="dl">GMV 提升</span><span class="dv">23x</span></div>
+        <div class="dr"><span class="dl">客单价提升</span><span class="dv">16x</span></div>
+        <div class="dr"><span class="dl">日均引导 GMV</span><span class="dv">25万+</span></div>
+        <div class="dr"><span class="dl">DAU / 次留 / 七留</span><span class="dv">4.3万 / 5.77% / 16.6%</span></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">常采补货 & 旺铺</h3>
+        <div class="dr"><span class="dl">常采补货 V2.0 留存</span><span class="dv">提升 2x</span></div>
+        <div class="dr"><span class="dl">全引导 GMV</span><span class="dv">+1.6x</span></div>
+        <div class="dr"><span class="dl">旺铺交易人天</span><span class="dv">+2.684%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 5: AI 能力建设 + 设计稿 ═══ -->
+<div class="slide dk" data-i="5">
+  <div class="split fi fi1">
+    <div class="col g20">
+      <div>
+        <div class="eyebrow">Design / AI</div>
+        <div class="title sm">AI 能力建设</div>
+        <div class="sub" style="margin-top:8px;">买家工作台 1.0 → 3.0 / 询盘裂变 / 智能跟单</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px;">AI 询盘裂变</h3>
+        <div class="dr"><span class="dl">裂变询盘数</span><span class="dv">1.3万 → 6万 (+361.5%)</span></div>
+        <div class="dr"><span class="dl">成交转化率</span><span class="dv">6.32% → 11.7% (+85.1%)</span></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px;">AI 跟单中心</h3>
+        <div class="dr"><span class="dl">异常履约率</span><span class="dv">-14.07%</span></div>
+      </div>
+      <div class="row g8" style="flex-wrap:wrap;">
+        <span class="pill">1.0 基础版</span>
+        <span class="pill">2.0 增强版</span>
+        <span class="pill">3.0 智能版</span>
+      </div>
+    </div>
+    <div class="col g16">
+      <div class="mockup tall" style="border-radius:18px;" id="mock-ai-1">
+        <div class="ph"><div class="ph-icon">&#129302;</div><div class="ph-label">买家工作台设计稿</div><div class="ph-hint">替换为 ai-workbench.png</div></div>
+      </div>
+      <div class="mockup short" style="border-radius:18px;" id="mock-ai-2">
+        <div class="ph"><div class="ph-icon">&#128172;</div><div class="ph-label">AI 询盘界面</div><div class="ph-hint">替换为 ai-inquiry.png</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 6: 设计稿展示专页 ═══ -->
+<div class="slide dk" data-i="6">
+  <div class="sec fi fi1">
+    <div class="eyebrow">Design Showcase</div>
+    <div class="title center">设计成果展示</div>
+  </div>
+  <div class="showcase g3 fi fi2">
+    <div class="mockup" style="border-radius:18px;aspect-ratio:16/10;" id="mock-showcase-1"><div class="ph"><div class="ph-icon">&#127968;</div><div class="ph-label">首页方案</div><div class="ph-hint">homepage.png</div></div></div>
+    <div class="mockup" style="border-radius:18px;aspect-ratio:16/10;" id="mock-showcase-2"><div class="ph"><div class="ph-icon">&#128230;</div><div class="ph-label">货源管理方案</div><div class="ph-hint">supply.png</div></div></div>
+    <div class="mockup" style="border-radius:18px;aspect-ratio:16/10;" id="mock-showcase-3"><div class="ph"><div class="ph-icon">&#129302;</div><div class="ph-label">AI 工作台方案</div><div class="ph-hint">ai-workbench.png</div></div></div>
+  </div>
+  <div class="showcase g3 fi fi3" style="margin-top:16px;">
+    <div class="mockup" style="border-radius:18px;aspect-ratio:16/10;" id="mock-showcase-4"><div class="ph"><div class="ph-icon">&#128269;</div><div class="ph-label">搜索页方案</div><div class="ph-hint">search.png</div></div></div>
+    <div class="mockup" style="border-radius:18px;aspect-ratio:16/10;" id="mock-showcase-5"><div class="ph"><div class="ph-icon">&#128172;</div><div class="ph-label">AI 询盘方案</div><div class="ph-hint">inquiry.png</div></div></div>
+    <div class="mockup" style="border-radius:18px;aspect-ratio:16/10;" id="mock-showcase-6"><div class="ph"><div class="ph-icon">&#128203;</div><div class="ph-label">任务看板方案</div><div class="ph-hint">kanban.png</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ 7: 策略沉淀 & AI 工作方式 ═══ -->
+<div class="slide dk" data-i="7">
+  <div class="sec fi fi1">
+    <div class="eyebrow">Design / Innovation</div>
+    <div class="title center">策略沉淀与工作方式革新</div>
+  </div>
+  <div class="split fi fi2">
+    <div class="col g16">
+      <div class="card">
+        <h3>设计策略沉淀</h3>
+        <ul style="padding-left:18px;margin-top:10px;">
+          <li class="body" style="margin-bottom:6px;">异构卡片、AI 交互范式、去中心化 AI 渗透等可复用设计模式</li>
+          <li class="body" style="margin-bottom:6px;">B 类用户分层，"人找货"到"货找人"采购范式</li>
+          <li class="body">用户洞察为起点的策略共创</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>团队策略能力</h3>
+        <ul style="padding-left:18px;margin-top:10px;">
+          <li class="body" style="margin-bottom:6px;">除末位成员外均具备参与策略制定的能力</li>
+          <li class="body">"设计共建机制"保障多业务线并行交付</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col g16">
+      <div class="card">
+        <h3>AI 工作方式革新</h3>
+        <p class="body" style="margin:12px 0 16px;">1688 设计团队中<strong style="color:var(--white);"> 首个 </strong>开展 AI 化改造的团队，率先建立分享机制</p>
+        <div style="text-align:center;padding:24px 0;">
+          <div style="font-size:56px;font-weight:800;letter-spacing:-2px;">80~90%</div>
+          <div style="font-size:14px;color:var(--g3);margin-top:6px;">预计 S1 通过 AI coding 交付的设计产出</div>
+        </div>
+        <div class="pbar" style="margin-top:8px;">
+          <div class="fill" style="width:85%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 8: 设计数据全景 ═══ -->
+<div class="slide dk" data-i="8">
+  <div class="sec fi fi1">
+    <div class="eyebrow">Design Metrics</div>
+    <div class="title center">设计侧数据全景</div>
+  </div>
+  <div class="row g20 jc fi fi2" style="flex-wrap:wrap;max-width:1100px;">
+    <div class="metric"><div class="mnum" data-count="23.77" data-prefix="+" data-suffix="%">0</div><div class="mlbl">首页 GMV</div></div>
+    <div class="metric"><div class="mnum" data-count="23" data-suffix="x">0</div><div class="mlbl">货源 GMV</div></div>
+    <div class="metric"><div class="mnum" data-count="16" data-suffix="x">0</div><div class="mlbl">客单价</div></div>
+    <div class="metric"><div class="mnum" data-count="361" data-prefix="+" data-suffix="%">0</div><div class="mlbl">询盘裂变</div></div>
+    <div class="metric"><div class="mnum" data-count="85" data-prefix="+" data-suffix="%">0</div><div class="mlbl">转化率</div></div>
+  </div>
+  <div class="row g20 jc fi fi3" style="flex-wrap:wrap;max-width:1100px;margin-top:12px;">
+    <div class="metric"><div class="mnum" data-count="34" data-prefix="+" data-suffix="%">0</div><div class="mlbl">模块效率</div></div>
+    <div class="metric"><div class="mnum" data-count="25" data-suffix="万+">0</div><div class="mlbl">日均引导 GMV</div></div>
+    <div class="metric"><div class="mnum" data-count="14" data-prefix="-" data-suffix="%">0</div><div class="mlbl">异常履约率</div></div>
+    <div class="metric"><div class="mnum" data-count="2" data-suffix="x">0</div><div class="mlbl">留存提升</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- ═══ 以下用研部分：白色背景 ═══ -->
+<!-- ═══════════════════════════════════════════════════ -->
+
+<!-- ═══ 9: 用研基建从0到1 ═══ -->
+<div class="slide lt" data-i="9">
+  <div class="sec fi fi1">
+    <div class="eyebrow">User Research</div>
+    <div class="title center">用研基建从0到1</div>
+    <div class="sub center">接手5个月，4个核心体系搭建 + 1套全链路监测基建</div>
+  </div>
+  <div class="cg cg2 fi fi2" style="max-width:960px;">
+    <div class="card">
+      <div class="card-top"></div>
+      <div style="font-size:28px;margin-bottom:14px;">&#128200;</div>
+      <h3>体验度量体系</h3>
+      <p class="body">"吸引力-费力度-信任度"底层逻辑，横向拆解八大生意环节，三大供应链专属指标</p>
+    </div>
+    <div class="card">
+      <div class="card-top"></div>
+      <div style="font-size:28px;margin-bottom:14px;">&#127760;</div>
+      <h3>市场心智度量</h3>
+      <p class="body">从0到1搭建站卖市场新质度量体系，突破原仅监测站内用户的局限</p>
+    </div>
+    <div class="card">
+      <div class="card-top"></div>
+      <div style="font-size:28px;margin-bottom:14px;">&#128202;</div>
+      <h3>行为指标度量</h3>
+      <p class="body">联合 BI 共建，63项指标在10+核心页面实时布点，主链路覆盖率 90%</p>
+    </div>
+    <div class="card">
+      <div class="card-top"></div>
+      <div style="font-size:28px;margin-bottom:14px;">&#128100;</div>
+      <h3>B买生意画像</h3>
+      <p class="body">定义必买品类画像分类并推动后台打标机制落地</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 10: 用研效能跃迁 ═══ -->
+<div class="slide lt" data-i="10">
+  <div class="split fi fi1">
+    <div class="col g20">
+      <div>
+        <div class="eyebrow">Research / Efficiency</div>
+        <div class="title sm">全链路监测<br>& 效能跃迁</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px;">监测体系</h3>
+        <div class="dr"><span class="dl">布点指标数</span><span class="dv">63项 / 10+页面</span></div>
+        <div class="dr"><span class="dl">主链路覆盖率</span><span class="dv">90%</span></div>
+        <div class="dr"><span class="dl">反馈回收量</span><span class="dv">1,800 → 15,000+</span></div>
+        <div class="dr"><span class="dl">响应时效</span><span class="dv">双月 → 天级</span></div>
+      </div>
+    </div>
+    <div class="col g16">
+      <div class="card">
+        <h3 style="margin-bottom:14px;">AI 工具赋能</h3>
+        <div class="dr"><span class="dl">数据分析人效</span><span class="dv">+75%</span></div>
+        <div class="dr"><span class="dl">洞察报告人效</span><span class="dv">+70%</span></div>
+        <div class="dr"><span class="dl">外部招募比例</span><span class="dv">100% → 30%</span></div>
+        <div class="dr"><span class="dl">AI 邀约工时</span><span class="dv">减少 50%+</span></div>
+      </div>
+      <div class="callout">
+        <p>AI 数字人邀约替代第三方招募，年节约成本 <strong style="font-size:18px;">超30万元</strong>，员工工时缩短一半</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 11: 用研业务洞察 ═══ -->
+<div class="slide lt" data-i="11">
+  <div class="split fi fi1">
+    <div class="col g20">
+      <div>
+        <div class="eyebrow">Research / Impact</div>
+        <div class="title sm">业务洞察<br>与决策驱动</div>
+      </div>
+      <div class="card">
+        <h3>调研驱动落地</h3>
+        <ul style="padding-left:18px;margin-top:10px;">
+          <li class="body" style="margin-bottom:6px;">主导 AI 批量寻源测试与搜推专项调研</li>
+          <li class="body" style="margin-bottom:6px;">输出 <strong style="color:var(--black);">15项</strong>需求洞察，<strong style="color:var(--black);">采纳率 40%</strong></li>
+          <li class="body">推动批量寻源功能优化、商机卡/商家卡/产业带卡落地</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>私域链路诊断</h3>
+        <p class="body" style="margin-top:8px;">深度还原 B 买下翻订单回流线上全链路摩擦力，驱动旺旺商家管理闭环、子账号群聊协同落地</p>
+      </div>
+    </div>
+    <div class="col g16 ac">
+      <div class="card" style="width:100%;">
+        <h3 style="text-align:center;margin-bottom:20px;">研究 → 策略闭环</h3>
+        <div class="step-flow" style="gap:6px;">
+          <div class="step-box"><div class="snum">1</div>用研洞察</div>
+          <div class="step-arrow">&#8594;</div>
+          <div class="step-box"><div class="snum">2</div>策略采纳</div>
+          <div class="step-arrow">&#8594;</div>
+          <div class="step-box"><div class="snum">3</div>效果验证</div>
+          <div class="step-arrow">&#8594;</div>
+          <div class="step-box"><div class="snum">4</div>公信力沉淀</div>
+        </div>
+        <p class="body" style="text-align:center;margin-top:16px;font-size:13px;">S2 策略采纳率保守估计 ≥ 40%</p>
+      </div>
+      <div class="mockup short" style="border-radius:18px;width:100%;" id="mock-research">
+        <div class="ph"><div class="ph-icon">&#128202;</div><div class="ph-label">用研看板截图</div><div class="ph-hint">替换为 research-dashboard.png</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 12: 组织协同 ═══ -->
+<div class="slide lt" data-i="12">
+  <div class="sec fi fi1">
+    <div class="eyebrow">Research / Organization</div>
+    <div class="title center">组织协同与赋能</div>
+    <div class="sub center">5个月完成从"经验驱动"到"数据决策闭环"的系统性转型</div>
+  </div>
+  <div class="cg cg3 fi fi2" style="max-width:960px;">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:32px;margin-bottom:14px;">&#128218;</div>
+      <h3>年度规划支撑</h3>
+      <p class="body">持续输出用户认知支撑决策</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:32px;margin-bottom:14px;">&#129302;</div>
+      <h3>团队能力跃迁</h3>
+      <p class="body">数据分析、AI 工具、跨部门协同能力全面提升</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:32px;margin-bottom:14px;">&#128260;</div>
+      <h3>闭环机制建设</h3>
+      <p class="body">"研究-产品-策略"闭环追踪，形成业务侧洞察公信力</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 13: 用研数据全景 ═══ -->
+<div class="slide lt" data-i="13">
+  <div class="sec fi fi1">
+    <div class="eyebrow">Research Metrics</div>
+    <div class="title center">用研侧数据全景</div>
+  </div>
+  <div class="row g20 jc fi fi2" style="flex-wrap:wrap;max-width:1100px;">
+    <div class="metric"><div class="mnum" data-count="4">0</div><div class="mlbl">核心体系</div></div>
+    <div class="metric"><div class="mnum" data-count="63">0</div><div class="mlbl">布点指标</div></div>
+    <div class="metric"><div class="mnum" data-count="90" data-suffix="%">0</div><div class="mlbl">主链路覆盖</div></div>
+    <div class="metric"><div class="mnum" data-count="10" data-suffix="x">0</div><div class="mlbl">回收量提升</div></div>
+  </div>
+  <div class="row g20 jc fi fi3" style="flex-wrap:wrap;max-width:1100px;margin-top:12px;">
+    <div class="metric"><div class="mnum" data-count="75" data-prefix="+" data-suffix="%">0</div><div class="mlbl">分析人效</div></div>
+    <div class="metric"><div class="mnum" data-count="70" data-prefix="+" data-suffix="%">0</div><div class="mlbl">报告人效</div></div>
+    <div class="metric"><div class="mnum" data-count="30" data-prefix=">" data-suffix="万">0</div><div class="mlbl">年省成本</div></div>
+    <div class="metric"><div class="mnum" data-count="40" data-suffix="%">0</div><div class="mlbl">策略采纳率</div></div>
+  </div>
+</div>
+
+<!-- ═══ 14: 总结 ═══ -->
+<div class="slide dk" data-i="14">
+  <div class="sec fi fi1">
+    <div class="eyebrow">Summary</div>
+    <div class="title center">总结与展望</div>
+  </div>
+  <div class="split fi fi2">
+    <div class="card">
+      <h3 style="margin-bottom:14px;">设计侧</h3>
+      <ul style="padding-left:18px;">
+        <li class="body" style="margin-bottom:8px;">三大方向核心指标均显著正向，设计驱动增长模式验证成功</li>
+        <li class="body" style="margin-bottom:8px;">AI coding 交付转型加速，预计 80-90% 产出通过 AI 交付</li>
+        <li class="body">团队策略共创能力全覆盖，AI 设计能力持续沉淀</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:14px;">用研侧</h3>
+      <ul style="padding-left:18px;">
+        <li class="body" style="margin-bottom:8px;">5个月完成基础设施从0到1，实现数据决策闭环转型</li>
+        <li class="body" style="margin-bottom:8px;">AI 工具使研究效能提升 70%+，招募成本年省超30万</li>
+        <li class="body">洞察-策略闭环建立，业务侧公信力逐步形成</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout fi fi3" style="margin-top:24px;max-width:900px;text-align:center;">
+    <p><strong>设计 + 用研双轮驱动，以数据为底座、AI 为杠杆，持续推动业务增长与组织能力升级</strong></p>
+  </div>
+</div>
+
+<!-- ═══ 15: Thank You ═══ -->
+<div class="slide dk" data-i="15">
+  <div class="col ac g16">
+    <div class="hero fi fi1" style="font-size:clamp(48px,7vw,88px);font-weight:900;letter-spacing:-.03em;">Thank you.</div>
+    <div class="sub center fi fi2">1688 设计团队 & 用研团队</div>
+  </div>
+</div>
+
+</div>
+
+<!-- Nav -->
+<div class="nav-bar" id="navBar">
+  <button class="nbtn" id="prevBtn">&#10094;</button>
+  <div class="ndots" id="navDots"></div>
+  <button class="nbtn" id="nextBtn">&#10095;</button>
+  <div class="nctr" id="navCtr">1/16</div>
+</div>
+<div class="kbd-hint"><kbd class="kbd">&larr;</kbd><kbd class="kbd">&rarr;</kbd> / <kbd class="kbd">Space</kbd> 翻页 &middot; <kbd class="kbd">F</kbd> 全屏</div>
+<button class="fs-btn" id="fsBtn" title="全屏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+
+<script>
+(function(){
+  const slides=document.querySelectorAll('.slide'),total=slides.length;
+  let cur=0,busy=false;
+  const pb=document.getElementById('prevBtn'),nb=document.getElementById('nextBtn');
+  const dots=document.getElementById('navDots'),ctr=document.getElementById('navCtr');
+  const navBar=document.getElementById('navBar'),fsb=document.getElementById('fsBtn');
+
+  for(let i=0;i<total;i++){const d=document.createElement('div');d.className='ndot'+(i===0?' active':'');d.onclick=()=>go(i);dots.appendChild(d);}
+
+  function go(i){
+    if(i===cur||busy||i<0||i>=total)return;busy=true;
+    const old=slides[cur];old.classList.add('exit');old.classList.remove('active');
+    slides[i].classList.add('active');cur=i;ui();animN(slides[i]);
+    setTimeout(()=>{old.classList.remove('exit');busy=false},500);
+  }
+  function ui(){
+    dots.querySelectorAll('.ndot').forEach((d,i)=>d.classList.toggle('active',i===cur));
+    ctr.textContent=`${cur+1} / ${total}`;
+    pb.disabled=cur===0;nb.disabled=cur===total-1;
+    const isLt=slides[cur].classList.contains('lt');
+    navBar.classList.toggle('light-mode',isLt);
+    fsb.style.borderColor=isLt?'rgba(0,0,0,.08)':'rgba(255,255,255,.1)';
+    fsb.style.background=isLt?'rgba(255,255,255,.7)':'rgba(28,28,30,.6)';
+    fsb.style.color=isLt?'var(--g3)':'var(--g3)';
+  }
+  pb.onclick=()=>go(cur-1);nb.onclick=()=>go(cur+1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){e.preventDefault();go(cur+1)}
+    else if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();go(cur-1)}
+    else if(e.key==='f'||e.key==='F')tf();
+    else if(e.key==='Escape'&&document.fullscreenElement)document.exitFullscreen();
+  });
+  let tx=0;
+  document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX});
+  document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){dx<0?go(cur+1):go(cur-1)}});
+  function tf(){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()}
+  fsb.onclick=tf;
+
+  function animN(s){
+    s.querySelectorAll('.mnum[data-count]').forEach(el=>{
+      const t=parseFloat(el.dataset.count),pre=el.dataset.prefix||'',suf=el.dataset.suffix||'';
+      const isF=String(el.dataset.count).includes('.');
+      let v=0,f=0;const step=t/30;
+      const iv=setInterval(()=>{v+=step;f++;if(v>=t||f>=35){v=t;clearInterval(iv)}el.textContent=pre+(isF?v.toFixed(2):Math.round(v))+suf},28);
+    });
+  }
+  animN(slides[0]);
+})();
+</script>
+</body>
+</html>

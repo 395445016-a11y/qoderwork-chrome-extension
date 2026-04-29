@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1688 数字人 - 设计系统</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <style>
+    /* ========== 页面专属布局样式 ========== */
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: var(--leading-loose);
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 页面顶栏（固定） */
+    .page-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 52px; padding: 0 24px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-backdrop); -webkit-backdrop-filter: var(--glass-backdrop);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-topbar);
+    }
+    .page-header__title { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--text-primary); display: flex; align-items: center; gap: 10px; letter-spacing: var(--tracking-wide); }
+    .page-header__badge { font-size: 10px; font-weight: 600; background: var(--accent-orange); color: white; padding: 2px 8px; border-radius: var(--radius-pill); }
+
+    /* 侧边导航 */
+    .page-sidebar {
+      position: fixed; top: 52px; left: 0; bottom: 0; width: 200px; z-index: 100;
+      padding: 16px 8px; overflow-y: auto;
+      background: var(--bg-primary); border-right: 1px solid var(--glass-border);
+    }
+    .nav-group { margin-bottom: 16px; }
+    .nav-group__label { padding: 8px 12px 4px; font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+    .nav-link {
+      display: block; padding: 6px 12px; border-radius: var(--radius-sm);
+      font-size: var(--text-sm); color: var(--text-secondary); text-decoration: none;
+      transition: all 0.2s ease; margin-bottom: 2px;
+    }
+    .nav-link:hover { background: var(--bg-secondary); color: var(--text-primary); }
+    .nav-link.active { background: var(--accent-orange-soft); color: var(--accent-orange); font-weight: var(--font-medium); }
+
+    /* 主内容区 */
+    .page-main { margin-left: 200px; padding: 72px 40px 60px; max-width: 900px; }
+
+    /* 章节样式 */
+    .ds-section { margin-bottom: 64px; scroll-margin-top: 72px; }
+    .ds-section__title {
+      font-family: var(--font-display); font-size: 24px; font-weight: 700;
+      color: var(--text-primary); margin-bottom: 4px;
+    }
+    .ds-section__desc { font-size: var(--text-sm); color: var(--text-muted); margin-bottom: 28px; max-width: 560px; line-height: 1.6; }
+    .ds-subsection { margin-bottom: 32px; }
+    .ds-subsection__title { font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--text-primary); margin-bottom: 12px; }
+
+    /* 色板网格 */
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+    .swatch { border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--glass-border); }
+    .swatch__color { height: 52px; }
+    .swatch__info { padding: 6px 8px; background: white; }
+    .swatch__name { font-size: 10px; font-weight: 600; color: var(--text-primary); }
+    .swatch__value { font-size: 9px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    /* 演示容器 */
+    .demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .demo-col { display: flex; flex-direction: column; gap: 8px; }
+    .demo-label { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+    .demo-box { padding: 16px; background: white; border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+
+    /* 字体示例 */
+    .type-row { display: flex; align-items: baseline; gap: 24px; padding: 8px 0; border-bottom: 1px solid var(--glass-border); }
+    .type-row:last-child { border-bottom: none; }
+    .type-meta { flex-shrink: 0; width: 80px; font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); }
+
+    /* 间距标尺 */
+    .space-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    .space-bar { background: var(--accent-orange); opacity: 0.5; height: 16px; border-radius: 3px; }
+    .space-label { font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); flex-shrink: 0; width: 80px; }
+
+    /* 圆角演示 */
+    .radius-grid { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .radius-box {
+      width: 56px; height: 56px; background: var(--bg-secondary); border: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: center; font-size: 10px; font-family: var(--font-mono); color: var(--text-muted);
+    }
+
+    /* 阴影网格 */
+    .shadow-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px; }
+    .shadow-box {
+      height: 72px; border-radius: var(--radius-md); background: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-family: var(--font-mono); color: var(--text-muted);
+    }
+
+    /* 代码块 */
+    .code-block {
+      background: #1A1A1A; border-radius: var(--radius-md); padding: 20px; overflow-x: auto;
+    }
+    .code-block code { font-family: var(--font-mono); font-size: 12px; color: #D4D4D4; line-height: 1.7; white-space: pre; }
+    .code-block .kw { color: #C586C0; }
+    .code-block .str { color: #CE9178; }
+    .code-block .fn { color: #DCDCAA; }
+    .code-block .cm { color: #6A9955; }
+
+    /* 布局示意 */
+    .layout-mock { border: 1px solid var(--glass-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-primary); }
+    .mock-bar { height: 6px; border-radius: 3px; margin-bottom: 6px; }
+
+    /* 玻璃效果演示背景 */
+    .glass-demo-bg {
+      padding: 32px; border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #FF6B35 0%, #FFAA80 60%, #FFD4C0 100%);
+    }
+
+    /* 检查清单 */
+    .checklist-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: var(--text-sm); }
+    .checklist-box { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--glass-border); flex-shrink: 0; }
+
+    @media (max-width: 768px) {
+      .page-sidebar { display: none; }
+      .page-main { margin-left: 0; padding: 64px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 网格纹理装饰 -->
+  <div class="grid-overlay"></div>
+
+  <!-- 页面顶栏 -->
+  <header class="page-header">
+    <div class="page-header__title">
+      <div style="width:32px;height:32px;background:var(--accent-orange);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;font-style:italic;letter-spacing:0.02em;">Ai</div>
+      1688 数字人设计系统
+      <span class="page-header__badge">v1.0</span>
+    </div>
+    <div style="font-size:10px;color:var(--text-muted);">极简主义 + 黑色主色 + 橙色点缀</div>
+  </header>
+
+  <!-- 侧边导航 -->
+  <nav class="page-sidebar custom-scroll">
+    <div class="nav-group">
+      <div class="nav-group__label">基础</div>
+      <a class="nav-link active" href="#colors">色彩</a>
+      <a class="nav-link" href="#typography">字体排版</a>
+      <a class="nav-link" href="#spacing">间距</a>
+      <a class="nav-link" href="#radius">圆角</a>
+      <a class="nav-link" href="#shadows">阴影</a>
+      <a class="nav-link" href="#glass">玻璃效果</a>
+      <a class="nav-link" href="#motion">动效</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group__label">组件</div>
+      <a class="nav-link" href="#buttons">按钮</a>
+      <a class="nav-link" href="#cards">卡片</a>
+      <a class="nav-link" href="#inputs">输入框</a>
+      <a class="nav-link" href="#badges">徽章与标签</a>
+      <a class="nav-link" href="#data-rows">数据行</a>
+      <a class="nav-link" href="#features">功能项</a>
+      <a class="nav-link" href="#alerts">警示横幅</a>
+      <a class="nav-link" href="#tab-filters">标签页筛选</a>
+      <a class="nav-link" href="#tables">数据表格</a>
+      <a class="nav-link" href="#pagination-section">分页器</a>
+      <a class="nav-link" href="#product-cards">商品卡片</a>
+      <a class="nav-link" href="#search-filters">搜索与筛选</a>
+      <a class="nav-link" href="#progress-section">进度状态</a>
+      <a class="nav-link" href="#quotes">引用卡片</a>
+      <a class="nav-link" href="#report-cards">报告卡片</a>
+      <a class="nav-link" href="#suggestion-pills">建议标签</a>
+      <a class="nav-link" href="#ai-block">AI 内联高亮</a>
+      <a class="nav-link" href="#ai-signal">AI 信号</a>
+      <a class="nav-link" href="#modals">弹窗</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group__label">模式</div>
+      <a class="nav-link" href="#layouts">布局</a>
+      <a class="nav-link" href="#hero-section">主视觉区</a>
+      <a class="nav-link" href="#usage">使用指南</a>
+    </div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="page-main">
+
+    <!-- ===== 色彩 ===== -->
+    <section class="ds-section" id="colors">
+      <h2 class="ds-section__title">色彩</h2>
+      <p class="ds-section__desc">黑色主色 + 橙色点缀。极简调色板，强调内容清晰度，克制使用色彩。</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">背景色</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__color" style="background:#FAFAFA"></div><div class="swatch__info"><div class="swatch__name">主背景</div><div class="swatch__value">#FAFAFA</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:#F5F5F5"></div><div class="swatch__info"><div class="swatch__name">次背景</div><div class="swatch__value">#F5F5F5</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:#EEEEEE"></div><div class="swatch__info"><div class="swatch__name">三级背景</div><div class="swatch__value">#EEEEEE</div></div></div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">文字色</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__color" style="background:#1A1A1A"></div><div class="swatch__info"><div class="swatch__name">主文字</div><div class="swatch__value">#1A1A1A</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:#4A4A4A"></div><div class="swatch__info"><div class="swatch__name">次文字</div><div class="swatch__value">#4A4A4A</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:#8A8A8A"></div><div class="swatch__info"><div class="swatch__name">辅助文字</div><div class="swatch__value">#8A8A8A</div></div></div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">强调色（橙色）</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__color" style="background:#FF6B35"></div><div class="swatch__info"><div class="swatch__name">橙色</div><div class="swatch__value">#FF6B35</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:#FF8C5A"></div><div class="swatch__info"><div class="swatch__name">浅橙</div><div class="swatch__value">#FF8C5A</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:rgba(255,107,53,0.08)"></div><div class="swatch__info"><div class="swatch__name">柔橙</div><div class="swatch__value">8% 透明度</div></div></div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">渐变</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="width:120px;height:48px;border-radius:var(--radius-sm);background:var(--gradient-orange);"></div>
+          <div style="width:120px;height:48px;border-radius:var(--radius-sm);background:var(--gradient-orange-soft);"></div>
+          <div style="width:24px;height:48px;border-radius:var(--radius-sm);background:var(--gradient-line);"></div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">状态色</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__color" style="background:#22C55E"></div><div class="swatch__info"><div class="swatch__name">成功</div><div class="swatch__value">#22C55E</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:#EF4444"></div><div class="swatch__info"><div class="swatch__name">错误</div><div class="swatch__value">#EF4444</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:#F59E0B"></div><div class="swatch__info"><div class="swatch__name">警告</div><div class="swatch__value">#F59E0B</div></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:#3B82F6"></div><div class="swatch__info"><div class="swatch__name">信息</div><div class="swatch__value">#3B82F6</div></div></div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">玻璃色</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="width:100px;height:48px;border-radius:var(--radius-sm);background:var(--glass-bg);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-muted);">玻璃背景</div>
+          <div style="width:100px;height:48px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-muted);">玻璃边框</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 字体排版 ===== -->
+    <section class="ds-section" id="typography">
+      <h2 class="ds-section__title">字体排版</h2>
+      <p class="ds-section__desc">展示/主视觉使用钉钉进步体，正文使用系统字体。从 10px 标签到 36px 主标题的清晰层级。</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">字号层级</h3>
+        <div class="demo-box">
+          <div class="type-row"><span class="type-meta">36px Bold</span><span style="font-family:var(--font-display);font-size:36px;font-weight:700;">主标题</span></div>
+          <div class="type-row"><span class="type-meta">24px Bold</span><span style="font-family:var(--font-display);font-size:24px;font-weight:700;">统计数据</span></div>
+          <div class="type-row"><span class="type-meta">20px 500</span><span style="font-size:20px;font-weight:500;">章节标题</span></div>
+          <div class="type-row"><span class="type-meta">16px 400</span><span style="font-size:16px;font-weight:400;">大号正文</span></div>
+          <div class="type-row"><span class="type-meta">15px 600</span><span style="font-size:15px;font-weight:600;">卡片标题</span></div>
+          <div class="type-row"><span class="type-meta">14px 500</span><span style="font-size:14px;font-weight:500;">按钮 / 操作文字</span></div>
+          <div class="type-row"><span class="type-meta">13px 400</span><span style="font-size:13px;font-weight:400;">默认正文</span></div>
+          <div class="type-row"><span class="type-meta">12px 500</span><span style="font-size:12px;font-weight:500;">小号 / 标签</span></div>
+          <div class="type-row"><span class="type-meta">11px 500</span><span style="font-size:11px;font-weight:500;">说明文字 / 标记</span></div>
+          <div class="type-row"><span class="type-meta">10px 600</span><span style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;">微型标签</span></div>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">渐变文字</h3>
+        <span class="text-gradient-orange" style="font-family:var(--font-display);font-size:28px;font-weight:700;">橙色渐变文字</span>
+      </div>
+    </section>
+
+    <!-- ===== 间距 ===== -->
+    <section class="ds-section" id="spacing">
+      <h2 class="ds-section__title">间距</h2>
+      <p class="ds-section__desc">从 4px 到 80px 的实用间距体系，映射到组件内边距和布局间隔。</p>
+      <div class="demo-box">
+        <div class="space-row"><div class="space-label">--space-1</div><div class="space-bar" style="width:4px"></div><span style="font-size:10px;color:var(--text-muted);">4px</span></div>
+        <div class="space-row"><div class="space-label">--space-2</div><div class="space-bar" style="width:6px"></div><span style="font-size:10px;color:var(--text-muted);">6px</span></div>
+        <div class="space-row"><div class="space-label">--space-3</div><div class="space-bar" style="width:8px"></div><span style="font-size:10px;color:var(--text-muted);">8px</span></div>
+        <div class="space-row"><div class="space-label">--space-4</div><div class="space-bar" style="width:10px"></div><span style="font-size:10px;color:var(--text-muted);">10px</span></div>
+        <div class="space-row"><div class="space-label">--space-5</div><div class="space-bar" style="width:12px"></div><span style="font-size:10px;color:var(--text-muted);">12px</span></div>
+        <div class="space-row"><div class="space-label">--space-7</div><div class="space-bar" style="width:16px"></div><span style="font-size:10px;color:var(--text-muted);">16px</span></div>
+        <div class="space-row"><div class="space-label">--space-8</div><div class="space-bar" style="width:20px"></div><span style="font-size:10px;color:var(--text-muted);">20px</span></div>
+        <div class="space-row"><div class="space-label">--space-10</div><div class="space-bar" style="width:24px"></div><span style="font-size:10px;color:var(--text-muted);">24px</span></div>
+        <div class="space-row"><div class="space-label">--space-14</div><div class="space-bar" style="width:32px"></div><span style="font-size:10px;color:var(--text-muted);">32px</span></div>
+        <div class="space-row"><div class="space-label">--space-16</div><div class="space-bar" style="width:40px"></div><span style="font-size:10px;color:var(--text-muted);">40px</span></div>
+        <div class="space-row"><div class="space-label">--space-24</div><div class="space-bar" style="width:60px"></div><span style="font-size:10px;color:var(--text-muted);">60px</span></div>
+        <div class="space-row"><div class="space-label">--space-32</div><div class="space-bar" style="width:80px"></div><span style="font-size:10px;color:var(--text-muted);">80px</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 圆角 ===== -->
+    <section class="ds-section" id="radius">
+      <h2 class="ds-section__title">圆角</h2>
+      <p class="ds-section__desc">5 级圆角体系：sm (8px)、md (12px)、lg (16px)、xl (20px)、pill (9999px)。</p>
+      <div class="radius-grid">
+        <div class="demo-col" style="align-items:center;"><div class="radius-box" style="border-radius:var(--radius-sm);">8</div><div style="font-size:10px;color:var(--text-muted);margin-top:4px;">sm</div></div>
+        <div class="demo-col" style="align-items:center;"><div class="radius-box" style="border-radius:var(--radius-md);">12</div><div style="font-size:10px;color:var(--text-muted);margin-top:4px;">md</div></div>
+        <div class="demo-col" style="align-items:center;"><div class="radius-box" style="border-radius:var(--radius-lg);">16</div><div style="font-size:10px;color:var(--text-muted);margin-top:4px;">lg</div></div>
+        <div class="demo-col" style="align-items:center;"><div class="radius-box" style="border-radius:var(--radius-xl);">20</div><div style="font-size:10px;color:var(--text-muted);margin-top:4px;">xl</div></div>
+        <div class="demo-col" style="align-items:center;"><div class="radius-box" style="border-radius:var(--radius-pill);width:80px;">pill</div><div style="font-size:10px;color:var(--text-muted);margin-top:4px;">胶囊</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 阴影 ===== -->
+    <section class="ds-section" id="shadows">
+      <h2 class="ds-section__title">阴影</h2>
+      <p class="ds-section__desc">极简阴影体系。主要依靠边框和背景色建立层级关系，阴影保持克制。</p>
+      <div class="shadow-grid">
+        <div class="shadow-box" style="box-shadow:var(--shadow-xs);">xs</div>
+        <div class="shadow-box" style="box-shadow:var(--shadow-sm);">sm</div>
+        <div class="shadow-box" style="box-shadow:var(--shadow-md);">md</div>
+        <div class="shadow-box" style="box-shadow:var(--shadow-lg);">lg</div>
+        <div class="shadow-box" style="box-shadow:var(--shadow-xl);">xl</div>
+      </div>
+    </section>
+
+    <!-- ===== 玻璃效果 ===== -->
+    <section class="ds-section" id="glass">
+      <h2 class="ds-section__title">玻璃效果</h2>
+      <p class="ds-section__desc">backdrop-filter: blur(20px) saturate(180%)。用于顶栏、侧边栏和浮层容器。</p>
+
+      <div class="glass-demo-bg">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div class="glass-card" style="width:200px;padding:16px;">
+            <div style="font-size:var(--text-sm);font-weight:600;">玻璃卡片</div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px;">blur(20px) saturate(180%)</div>
+          </div>
+          <div style="width:200px;padding:16px;background:var(--glass-bg);backdrop-filter:var(--glass-backdrop);-webkit-backdrop-filter:var(--glass-backdrop);border:1px solid var(--glass-border);border-radius:var(--radius-md);">
+            <div style="font-size:var(--text-sm);font-weight:600;">顶栏样式</div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:4px;">rgba(255,255,255,0.85)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 动效 ===== -->
+    <section class="ds-section" id="motion">
+      <h2 class="ds-section__title">动效</h2>
+      <p class="ds-section__desc">所有交互使用 ease-out (0.33, 1, 0.68, 1) 缓动。默认 0.3s，展开/收起 0.4-0.5s。</p>
+
+      <div class="demo-box" style="display:flex;flex-direction:column;gap:16px;">
+        <div>
+          <div class="demo-label">时长</div>
+          <div class="demo-row">
+            <span class="badge badge--neutral">快速: 0.15s</span>
+            <span class="badge badge--neutral">常规: 0.3s</span>
+            <span class="badge badge--neutral">慢速: 0.4s</span>
+            <span class="badge badge--neutral">更慢: 0.5s</span>
+          </div>
+        </div>
+        <div>
+          <div class="demo-label">悬停效果（试试看）</div>
+          <div class="demo-row">
+            <div class="card" style="width:100px;height:64px;padding:12px;display:flex;align-items:center;justify-content:center;font-size:11px;">上浮 -2px</div>
+            <div class="feature-item" style="width:160px;padding:10px 14px;">
+              <span style="font-size:11px;">右滑 +4px</span>
+            </div>
+            <button class="btn btn--cta" style="font-size:12px;padding:8px 16px;">黑色变橙色</button>
+          </div>
+        </div>
+        <div>
+          <div class="demo-label">关键帧动画</div>
+          <div class="demo-row" style="gap:20px;">
+            <div style="text-align:center;"><div class="ai-pulse" style="margin:0 auto;"></div><div style="font-size:10px;color:var(--text-muted);margin-top:6px;">脉冲</div></div>
+            <div style="text-align:center;"><div class="ai-signal__orbit" style="margin:0 auto;"><div class="ai-signal__dot"></div></div><div style="font-size:10px;color:var(--text-muted);margin-top:6px;">轨道</div></div>
+            <div style="text-align:center;"><div style="font-size:16px;" class="animate-bounce">&#8595;</div><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">弹跳</div></div>
+            <div style="text-align:center;"><span style="display:inline-block;width:2px;height:16px;background:var(--text-primary);" class="animate-blink"></span><div style="font-size:10px;color:var(--text-muted);margin-top:6px;">闪烁</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 按钮 ===== -->
+    <section class="ds-section" id="buttons">
+      <h2 class="ds-section__title">按钮</h2>
+      <p class="ds-section__desc">默认黑色 -> 悬停变橙色。提供 CTA、操作、幽灵、描边、危险、图标等变体。</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">变体</h3>
+        <div class="demo-row">
+          <button class="btn btn--cta">主操作按钮 &rarr;</button>
+          <button class="btn btn--action">操作</button>
+          <button class="btn btn--ghost">幽灵</button>
+          <button class="btn btn--outline">描边</button>
+          <button class="btn btn--danger">危险</button>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">发送按钮（图标）</h3>
+        <div class="demo-row">
+          <button class="btn btn--send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+          <button class="btn btn--icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">状态</h3>
+        <div class="demo-row">
+          <button class="btn btn--cta">正常</button>
+          <button class="btn btn--cta" disabled>禁用</button>
+          <button class="btn btn--action">正常</button>
+          <button class="btn btn--action" disabled>禁用</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 卡片 ===== -->
+    <section class="ds-section" id="cards">
+      <h2 class="ds-section__title">卡片</h2>
+      <p class="ds-section__desc">展开卡片、统计卡片、玻璃卡片。悬停效果：橙色边框 + 上浮 2px。</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:16px;">
+        <div class="card">
+          <div class="card__header"><div class="card__title">展开卡片</div></div>
+          <div class="card__body"><p style="font-size:var(--text-sm);color:var(--text-muted);">默认玻璃背景，悬停显示橙色边框。</p></div>
+          <div class="card__footer"><button class="btn btn--action btn--sm">操作 &rarr;</button></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__value">2,847</div>
+          <div class="stat-card__label">商品总数</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__value" style="color:var(--accent-orange);">98.5%</div>
+          <div class="stat-card__label">成功率</div>
+        </div>
+
+        <div class="glass-card--tinted glass-card" style="padding:16px;">
+          <div class="glass-card__title">着色卡片</div>
+          <p style="font-size:var(--text-sm);color:var(--text-muted);margin-top:4px;">橙色强调背景</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 输入框 ===== -->
+    <section class="ds-section" id="inputs">
+      <h2 class="ds-section__title">输入框</h2>
+      <p class="ds-section__desc">次背景色底色，悬停/聚焦时显示橙色边框。</p>
+
+      <div class="demo-box" style="max-width:360px;display:flex;flex-direction:column;gap:16px;">
+        <div class="form-group">
+          <label class="label">文本输入</label>
+          <input type="text" class="input" placeholder="请输入内容...">
+        </div>
+        <div class="form-group">
+          <label class="label">带提示信息</label>
+          <input type="text" class="input" placeholder="your@email.com">
+          <span class="form-hint">我们不会分享此信息。</span>
+        </div>
+        <div class="form-group">
+          <label class="label">错误状态</label>
+          <input type="text" class="input input--error" value="无效内容">
+          <span class="form-error">此字段为必填项。</span>
+        </div>
+        <div class="form-group">
+          <label class="label">下拉选择</label>
+          <select class="input"><option>选项 1</option><option>选项 2</option></select>
+        </div>
+        <div class="form-group">
+          <label class="label">多行文本</label>
+          <textarea class="input" rows="2" placeholder="请输入..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 徽章与标签 ===== -->
+    <section class="ds-section" id="badges">
+      <h2 class="ds-section__title">徽章与标签</h2>
+      <p class="ds-section__desc">胶囊形状态指示器和内容标签。</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">徽章</h3>
+        <div class="demo-row">
+          <span class="badge badge--neutral">默认</span>
+          <span class="badge badge--dark">在售</span>
+          <span class="badge badge--accent">采购中</span>
+          <span class="badge badge--success"><span class="badge__dot"></span>成功</span>
+          <span class="badge badge--error"><span class="badge__dot"></span>错误</span>
+          <span class="badge badge--warning"><span class="badge__dot"></span>警告</span>
+          <span class="badge badge--info"><span class="badge__dot"></span>信息</span>
+        </div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">标签</h3>
+        <div class="demo-row">
+          <span class="tag">默认标签</span>
+          <span class="tag tag--accent">强调标签</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 数据行 ===== -->
+    <section class="ds-section" id="data-rows">
+      <h2 class="ds-section__title">数据行</h2>
+      <p class="ds-section__desc">紧凑的信息行，包含图标、标签、数值。悬停效果：橙色边框 + 图标缩放。</p>
+
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:400px;">
+        <div class="data-row">
+          <div class="data-row__icon" style="background:var(--accent-orange-soft);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="data-row__content">
+            <div class="data-row__label">供应商</div>
+            <div class="data-row__value">深圳科技有限公司</div>
+          </div>
+        </div>
+        <div class="data-row">
+          <div class="data-row__icon" style="background:var(--accent-orange-soft);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="22" height="18" rx="2"/><line x1="1" y1="9" x2="23" y2="9"/></svg>
+          </div>
+          <div class="data-row__content">
+            <div class="data-row__label">总金额</div>
+            <div class="data-row__value">&yen; 12,580.00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 功能项 ===== -->
+    <section class="ds-section" id="features">
+      <h2 class="ds-section__title">功能项</h2>
+      <p class="ds-section__desc">交互式列表项。悬停效果：橙色边框 + 强调背景 + 右滑 4px。</p>
+
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:400px;">
+        <div class="feature-item">
+          <div class="feature-item__icon" style="background:var(--gradient-orange);border-radius:var(--radius-sm);color:white;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="feature-item__text">
+            <div class="feature-item__title">补货代理</div>
+            <div class="feature-item__desc">自动检测低库存并生成补货订单</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-item__icon" style="background:var(--gradient-orange);border-radius:var(--radius-sm);color:white;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          </div>
+          <div class="feature-item__text">
+            <div class="feature-item__title">采购代理</div>
+            <div class="feature-item__desc">比价分析并优化采购方案</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== AI 信号 ===== -->
+    <section class="ds-section" id="ai-signal">
+      <h2 class="ds-section__title">AI 信号</h2>
+      <p class="ds-section__desc">动画指示器，展示 AI 引擎运行状态，带轨道动画和脉冲圆点。</p>
+
+      <div class="demo-row" style="gap:20px;">
+        <div class="ai-signal">
+          <div class="ai-signal__orbit"><div class="ai-signal__dot"></div></div>
+          <span class="ai-signal__label">AI 引擎</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="ai-pulse"></div>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">处理中...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 弹窗 ===== -->
+    <section class="ds-section" id="modals">
+      <h2 class="ds-section__title">弹窗</h2>
+      <p class="ds-section__desc">居中对话框，带背景模糊和上滑动画。</p>
+
+      <button class="btn btn--cta" id="openModal">打开弹窗 &rarr;</button>
+
+      <div class="modal-overlay" id="modalOverlay" hidden>
+        <div class="modal-content">
+          <button class="btn btn--icon modal-close" id="closeModal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          <div class="modal-title">确认操作</div>
+          <div class="modal-body">
+            <p>确定要执行此操作吗？这将触发 AI 代理处理 247 个商品。</p>
+            <div class="form-group" style="margin-top:16px;">
+              <label class="label">备注（可选）</label>
+              <input type="text" class="input" placeholder="添加备注...">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn--ghost" id="cancelModal">取消</button>
+            <button class="btn btn--cta" style="padding:8px 20px;">确认 &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" style="margin:40px 0;">
+
+    <!-- ===== 警示横幅 ===== -->
+    <section class="ds-section" id="alerts">
+      <h2 class="ds-section__title">警示横幅</h2>
+      <p class="ds-section__desc">左侧彩色边框 + 图标 + 文字 + 可选操作链接。用于风险提示、进展同步等场景。</p>
+
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:660px;">
+        <div class="alert alert--warning">
+          <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div class="alert__content">还有 <strong>4</strong> 笔订单发货高风险，跟进后商家仍未发货，需要升级到您来处理</div>
+          <a class="alert__action" href="#">立即查看 &rarr;</a>
+        </div>
+        <div class="alert alert--info">
+          <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div class="alert__content">已为您实时跟进 <strong>400</strong> 笔订单，共执行催发 234 次，成功促发货 234 笔</div>
+        </div>
+        <div class="alert alert--success">
+          <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <div class="alert__content">所有商品已完成询盘比价，共节省采购成本 <strong>&yen;12,580</strong></div>
+        </div>
+        <div class="alert alert--error">
+          <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          <div class="alert__content">3 笔订单商家已拒绝发货，请尽快处理退款或更换供应商</div>
+          <a class="alert__action" href="#">处理 &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 标签页筛选 ===== -->
+    <section class="ds-section" id="tab-filters">
+      <h2 class="ds-section__title">标签页筛选</h2>
+      <p class="ds-section__desc">三种标签页变体：下划线式、胶囊式、芯片式，用于不同筛选场景。</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">下划线式</h3>
+        <div class="tab-bar" style="max-width:500px;">
+          <button class="tab-bar__item active">全部询盘</button>
+          <button class="tab-bar__item">正在询盘</button>
+          <button class="tab-bar__item">完成询盘</button>
+          <button class="tab-bar__item">终止询盘</button>
+        </div>
+      </div>
+
+      <div class="ds-subsection" style="margin-top:24px;">
+        <h3 class="ds-subsection__title">胶囊式（带计数）</h3>
+        <div class="tab-pills">
+          <button class="tab-pill active">全部<span class="tab-pill__count">15</span></button>
+          <button class="tab-pill">高风险<span class="tab-pill__count">15</span></button>
+          <button class="tab-pill">跟进中<span class="tab-pill__count">15</span></button>
+          <button class="tab-pill">已完成<span class="tab-pill__count">15</span></button>
+        </div>
+      </div>
+
+      <div class="ds-subsection" style="margin-top:24px;">
+        <h3 class="ds-subsection__title">芯片式（横向滚动）</h3>
+        <div class="chip-bar" style="max-width:500px;">
+          <button class="chip active">综合推荐</button>
+          <button class="chip">价格</button>
+          <button class="chip">源头工厂</button>
+          <button class="chip">质检报告</button>
+          <button class="chip">实力商家</button>
+          <button class="chip">产业带</button>
+          <button class="chip">广告过滤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 数据表格 ===== -->
+    <section class="ds-section" id="tables">
+      <h2 class="ds-section__title">数据表格</h2>
+      <p class="ds-section__desc">跟单汇总、订单列表等场景使用。支持商品信息单元格和操作链接。</p>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table" style="min-width:700px;">
+          <thead>
+            <tr>
+              <th>状态</th>
+              <th>订单信息</th>
+              <th>应发时间</th>
+              <th>跟单追踪总结</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge--risk-high">高风险</span></td>
+              <td>
+                <div class="cell-product">
+                  <div style="width:64px;height:64px;border-radius:var(--radius-sm);background:var(--bg-tertiary);flex-shrink:0;"></div>
+                  <div class="cell-product__info">
+                    <div class="cell-product__title">韩版优雅中长鸡尾酒裙秋冬收腰裙...</div>
+                    <div class="cell-product__meta">SKU: 黑色/M</div>
+                    <div class="cell-product__price">&yen;168.99</div>
+                  </div>
+                </div>
+              </td>
+              <td style="white-space:nowrap;">2026/3/23 18:02</td>
+              <td><span style="font-size:var(--text-xs);color:var(--text-muted);">商家回复不明确，稍后会再次催促商家。</span></td>
+              <td>
+                <div class="cell-actions">
+                  <a class="action-link" href="#">联系商家</a>
+                  <a class="action-link action-link--muted" href="#">查看策略</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="badge badge--risk-medium">有风险</span></td>
+              <td>
+                <div class="cell-product">
+                  <div style="width:64px;height:64px;border-radius:var(--radius-sm);background:var(--bg-tertiary);flex-shrink:0;"></div>
+                  <div class="cell-product__info">
+                    <div class="cell-product__title">新款秋冬纯棉连衣裙女士修身长裙...</div>
+                    <div class="cell-product__meta">SKU: 米色/L</div>
+                    <div class="cell-product__price">&yen;128.50</div>
+                  </div>
+                </div>
+              </td>
+              <td style="white-space:nowrap;">2026/3/23 18:02</td>
+              <td><span style="font-size:var(--text-xs);color:var(--text-muted);">AI生成内容，希望输出不超过30个字</span></td>
+              <td>
+                <div class="cell-actions">
+                  <a class="action-link" href="#">联系商家</a>
+                  <a class="action-link action-link--muted" href="#">查看策略</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== 分页器 ===== -->
+    <section class="ds-section" id="pagination-section">
+      <h2 class="ds-section__title">分页器</h2>
+      <p class="ds-section__desc">数据列表底部分页导航，支持页码、省略号和每页条数选择。</p>
+
+      <div class="demo-box" style="display:flex;align-items:center;justify-content:flex-end;">
+        <div class="pagination">
+          <div class="pagination__info">
+            每页 <select class="pagination__select"><option>50</option><option>100</option></select> 条
+          </div>
+          <button class="pagination__item" disabled>&lt;</button>
+          <button class="pagination__item active">1</button>
+          <button class="pagination__item">2</button>
+          <button class="pagination__item">3</button>
+          <button class="pagination__item">4</button>
+          <button class="pagination__item">5</button>
+          <span class="pagination__ellipsis">...</span>
+          <button class="pagination__item">100</button>
+          <button class="pagination__item">&gt;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 商品卡片 ===== -->
+    <section class="ds-section" id="product-cards">
+      <h2 class="ds-section__title">商品卡片</h2>
+      <p class="ds-section__desc">网格卡片和横向行两种布局，覆盖商品推荐、补货、选品等场景。</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">网格卡片</h3>
+        <div class="product-grid" style="max-width:600px;">
+          <div class="product-grid-card">
+            <div class="product-grid-card__img" style="aspect-ratio:1;background:var(--bg-tertiary);"></div>
+            <div class="product-grid-card__body">
+              <div class="product-grid-card__title">秋冬新款纯棉休闲连帽卫衣男女同款加绒加厚</div>
+              <div><span class="product-grid-card__price">&yen;19.80</span><span class="product-grid-card__price-original">&yen;45.00</span></div>
+              <div class="product-grid-card__tags">
+                <span class="badge badge--neutral" style="font-size:9px;">实力商家</span>
+                <span class="badge badge--neutral" style="font-size:9px;">7天发货</span>
+              </div>
+            </div>
+          </div>
+          <div class="product-grid-card">
+            <div class="product-grid-card__img" style="aspect-ratio:1;background:var(--bg-tertiary);"></div>
+            <div class="product-grid-card__body">
+              <div class="product-grid-card__title">韩版宽松百搭针织开衫女春秋薄款外套</div>
+              <div><span class="product-grid-card__price">&yen;15.80</span><span class="product-grid-card__price-original">&yen;32.00</span></div>
+              <div class="product-grid-card__tags">
+                <span class="badge badge--neutral" style="font-size:9px;">源头工厂</span>
+              </div>
+            </div>
+          </div>
+          <div class="product-grid-card">
+            <div class="product-grid-card__img" style="aspect-ratio:1;background:var(--bg-tertiary);"></div>
+            <div class="product-grid-card__body">
+              <div class="product-grid-card__title">轻奢感复古格纹西装外套女秋冬短款</div>
+              <div><span class="product-grid-card__price">&yen;68.00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-subsection" style="margin-top:24px;">
+        <h3 class="ds-subsection__title">商品行</h3>
+        <div style="max-width:500px;">
+          <div class="product-row">
+            <div style="width:72px;height:72px;border-radius:var(--radius-sm);background:var(--bg-tertiary);flex-shrink:0;"></div>
+            <div class="product-row__body">
+              <div class="product-row__title">经典低帮跑步运动鞋透气网面轻便训练鞋男女同款</div>
+              <div class="product-row__meta">
+                <span>起订量: 20件</span>
+                <span>发货地: 广州</span>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="product-row__price">&yen;42.00</div>
+            </div>
+          </div>
+          <div class="product-row">
+            <div style="width:72px;height:72px;border-radius:var(--radius-sm);background:var(--bg-tertiary);flex-shrink:0;"></div>
+            <div class="product-row__body">
+              <div class="product-row__title">新款高帮篮球鞋防滑耐磨缓震气垫男士运动鞋</div>
+              <div class="product-row__meta">
+                <span>起订量: 10件</span>
+                <span>发货地: 莆田</span>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="product-row__price">&yen;55.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-subsection" style="margin-top:24px;">
+        <h3 class="ds-subsection__title">商品分组（带汇总）</h3>
+        <div style="max-width:600px;">
+          <div class="product-group">
+            <div class="product-group__header">
+              <div class="product-group__title">A3透明收纳盒</div>
+              <div class="product-group__meta">3 件商品</div>
+            </div>
+            <div class="product-group__body">
+              <div class="product-group__items">
+                <div style="flex-shrink:0;width:120px;">
+                  <div style="width:120px;height:80px;background:var(--bg-tertiary);border-radius:var(--radius-sm);margin-bottom:6px;"></div>
+                  <div style="font-size:10px;color:var(--text-secondary);">彩虹色磨砂收纳盒</div>
+                  <div style="font-size:var(--text-xs);font-weight:600;color:var(--accent-orange);">&yen;14.80</div>
+                </div>
+                <div style="flex-shrink:0;width:120px;">
+                  <div style="width:120px;height:80px;background:var(--bg-tertiary);border-radius:var(--radius-sm);margin-bottom:6px;"></div>
+                  <div style="font-size:10px;color:var(--text-secondary);">透明亚克力收纳盒</div>
+                  <div style="font-size:var(--text-xs);font-weight:600;color:var(--accent-orange);">&yen;16.40</div>
+                </div>
+                <div style="flex-shrink:0;width:120px;">
+                  <div style="width:120px;height:80px;background:var(--bg-tertiary);border-radius:var(--radius-sm);margin-bottom:6px;"></div>
+                  <div style="font-size:10px;color:var(--text-secondary);">多层可叠收纳盒</div>
+                  <div style="font-size:var(--text-xs);font-weight:600;color:var(--accent-orange);">&yen;22.00</div>
+                </div>
+              </div>
+            </div>
+            <div class="product-group__footer">
+              <div class="product-group__summary">合计 <strong>&yen;188.00</strong> &middot; K10.5k &middot; 20 件 &middot; K22 运费</div>
+              <button class="btn btn--cta" style="padding:6px 16px;font-size:var(--text-xs);">立即下单</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 搜索与筛选 ===== -->
+    <section class="ds-section" id="search-filters">
+      <h2 class="ds-section__title">搜索与筛选</h2>
+      <p class="ds-section__desc">搜索栏 + 下拉筛选器 + CTA 按钮，用于采购找货、选品等输入场景。</p>
+
+      <div style="max-width:660px;">
+        <div class="search-bar">
+          <input type="text" class="input" placeholder="输入关键词搜索商品..." style="flex:1;">
+          <select class="filter-select">
+            <option>按7天询盘</option>
+            <option>按30天询盘</option>
+          </select>
+          <select class="filter-select">
+            <option>最低价</option>
+            <option>最高价</option>
+          </select>
+          <button class="btn btn--cta" style="padding:8px 20px;">开始找货</button>
+        </div>
+      </div>
+
+      <div class="ds-subsection" style="margin-top:24px;">
+        <h3 class="ds-subsection__title">返回导航</h3>
+        <a class="back-nav" href="#">
+          <svg class="back-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          亚麻连衣裙20件
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== 进度状态 ===== -->
+    <section class="ds-section" id="progress-section">
+      <h2 class="ds-section__title">进度状态</h2>
+      <p class="ds-section__desc">AI 正在处理时的状态指示器，带脉冲动画和进度条。</p>
+
+      <div style="max-width:500px;display:flex;flex-direction:column;gap:16px;">
+        <div class="progress-status">
+          <div class="progress-status__dot"></div>
+          <div class="progress-status__text">正在为您筛选合适的商品...</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:var(--text-xs);color:var(--text-muted);">
+            <span>为您找到 100 个匹配商品</span>
+            <span>67%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar__fill" style="width:67%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 引用卡片 ===== -->
+    <section class="ds-section" id="quotes">
+      <h2 class="ds-section__title">引用卡片</h2>
+      <p class="ds-section__desc">历史任务和询盘结果展示，带引号装饰和价格信息。</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:12px;max-width:660px;">
+        <div class="quote-card">
+          <div class="quote-card__text"><span class="quote-card__mark">&ldquo;</span>新疆长绒棉毛巾套装<span class="quote-card__mark">&rdquo;</span>找到20个同款货源</div>
+          <div class="quote-card__side">
+            <div class="quote-card__price">&yen;1868.99</div>
+            <div class="quote-card__actions">
+              <button class="btn btn--action" style="padding:4px 10px;font-size:10px;">比价</button>
+              <button class="btn btn--action" style="padding:4px 10px;font-size:10px;">询盘</button>
+            </div>
+          </div>
+        </div>
+        <div class="quote-card">
+          <div class="quote-card__text"><span class="quote-card__mark">&ldquo;</span>新疆长绒棉毛巾套装<span class="quote-card__mark">&rdquo;</span>找到20个同款货源</div>
+          <div class="quote-card__side">
+            <div class="quote-card__price">&yen;1868.99</div>
+            <div class="quote-card__actions">
+              <button class="btn btn--action" style="padding:4px 10px;font-size:10px;">比价</button>
+              <button class="btn btn--action" style="padding:4px 10px;font-size:10px;">询盘</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" style="margin:40px 0;">
+
+    <!-- ===== 报告卡片 ===== -->
+    <section class="ds-section" id="report-cards">
+      <h2 class="ds-section__title">报告卡片</h2>
+      <p class="ds-section__desc">历史任务报告展示，两列网格布局，左侧文字信息 + 右侧缩略图。适用于商机选品、找货寻源等任务结果列表。</p>
+
+      <div class="report-grid" style="max-width:800px;">
+        <div class="report-card">
+          <div class="report-card__body">
+            <div class="report-card__title">智能商机选品 — 运动鞋</div>
+            <div class="report-card__desc">棉麻混纺休闲裤男女同款，宽松直筒设计，适合春夏季穿着</div>
+            <div class="report-card__meta">2天前</div>
+            <div class="report-card__price">&yen;46.20</div>
+            <div class="report-card__price-label">下游平均售价</div>
+            <a class="report-card__cta" href="#">查看报告 &rsaquo;</a>
+          </div>
+          <div class="report-card__thumb" style="display:flex;align-items:center;justify-content:center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;color:var(--text-muted);"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </div>
+        </div>
+        <div class="report-card">
+          <div class="report-card__body">
+            <div class="report-card__title">关键词商机选品 — 针织衫</div>
+            <div class="report-card__desc">秋冬新款圆领针织衫女，柔软亲肤材质，百搭纯色基础款</div>
+            <div class="report-card__meta">5天前</div>
+            <div class="report-card__price">&yen;32.80</div>
+            <div class="report-card__price-label">下游平均售价</div>
+            <a class="report-card__cta" href="#">查看报告 &rsaquo;</a>
+          </div>
+          <div class="report-card__thumb" style="display:flex;align-items:center;justify-content:center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.3;color:var(--text-muted);"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" style="margin:40px 0;">
+
+    <!-- ===== 建议标签 ===== -->
+    <section class="ds-section" id="suggestion-pills">
+      <h2 class="ds-section__title">建议标签</h2>
+      <p class="ds-section__desc">搜索输入区下方的快速建议标签，横向滚动，暖橙色柔和背景。</p>
+
+      <div class="suggestion-scroll" style="max-width:660px;">
+        <button class="suggestion-pill">我关注美国市场，帮我找运动鞋商机</button>
+        <button class="suggestion-pill">我关注东南亚市场，帮我找家居用品</button>
+        <button class="suggestion-pill">帮我找国内热销的夏季女装</button>
+        <button class="suggestion-pill">智能推荐跨境爆品</button>
+        <button class="suggestion-pill">户外露营装备选品</button>
+      </div>
+    </section>
+
+    <hr class="divider" style="margin:40px 0;">
+
+    <!-- ===== AI 内联高亮 ===== -->
+    <section class="ds-section" id="ai-block">
+      <h2 class="ds-section__title">AI 内联高亮</h2>
+      <p class="ds-section__desc">在任意页面、卡片、表单中标注 AI 生成的字段，渐变色标签 + 正文内联排列。</p>
+
+      <div style="display:flex;flex-direction:column;gap:20px;max-width:660px;">
+        <!-- 示例：嵌入卡片中 -->
+        <div class="card" style="padding:var(--space-5) var(--space-6);">
+          <div style="font-weight:var(--font-semibold);margin-bottom:var(--space-2);">街舞潮牌裤</div>
+          <div style="color:var(--text-muted);font-size:var(--text-sm);margin-bottom:var(--space-4);">源头工厂 · 回头率63% · 10多个同行都在采</div>
+          <p class="ai-highlight"><span class="ai-highlight__label">AI推荐理由：</span>需求匹配度最高且价格最低，唯一满足品牌与颜色双关键项，超级工厂背书保障供货稳定性。</p>
+        </div>
+
+        <!-- 示例：跟单总结 -->
+        <div class="card" style="padding:var(--space-5) var(--space-6);">
+          <div style="font-weight:var(--font-semibold);margin-bottom:var(--space-3);">跟单追踪总结</div>
+          <p class="ai-highlight"><span class="ai-highlight__label">AI总结：</span>商家回复不明确，稍后会再次催促商家。</p>
+        </div>
+
+        <!-- 示例：选品建议 -->
+        <div class="card" style="padding:var(--space-5) var(--space-6);">
+          <p class="ai-highlight"><span class="ai-highlight__label">AI选品建议：</span>建议关注运动户外品类，当前市场需求上升趋势明显，竞争度中等，利润空间较好。</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" style="margin:40px 0;">
+
+    <!-- ===== 布局 ===== -->
+    <section class="ds-section" id="layouts">
+      <h2 class="ds-section__title">布局</h2>
+      <p class="ds-section__desc">顶栏 (56px) + 侧边栏 (72px) + 主内容区 (最大宽度 1200px)。网格纹理提供质感。</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">页面结构</h3>
+        <div class="layout-mock" style="width:100%;max-width:560px;height:280px;position:relative;overflow:hidden;">
+          <!-- 顶栏 -->
+          <div style="position:absolute;top:0;left:0;right:0;height:28px;background:var(--glass-bg);border-bottom:1px solid var(--glass-border);display:flex;align-items:center;padding:0 10px;gap:6px;">
+            <div style="width:16px;height:16px;background:var(--accent-orange);border-radius:4px;"></div>
+            <span style="font-size:9px;font-weight:600;">顶栏 (56px)</span>
+          </div>
+          <!-- 侧边栏 -->
+          <div style="position:absolute;top:28px;left:0;bottom:0;width:40px;background:var(--glass-bg);border-right:1px solid var(--glass-border);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:6px;">
+            <div style="width:20px;height:20px;background:var(--bg-secondary);border-radius:4px;"></div>
+            <div style="width:20px;height:20px;background:var(--accent-orange-soft);border-radius:4px;border-left:2px solid var(--accent-orange);"></div>
+            <div style="width:20px;height:20px;background:var(--bg-secondary);border-radius:4px;"></div>
+            <span style="font-size:7px;color:var(--text-muted);writing-mode:vertical-lr;margin-top:4px;">72px</span>
+          </div>
+          <!-- 内容区 -->
+          <div style="position:absolute;top:28px;left:40px;right:0;bottom:0;padding:12px;">
+            <div class="mock-bar" style="width:50%;background:var(--bg-tertiary);"></div>
+            <div class="mock-bar" style="width:70%;background:var(--bg-secondary);"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
+              <div style="height:40px;background:var(--bg-secondary);border-radius:6px;border:1px solid var(--glass-border);"></div>
+              <div style="height:40px;background:var(--bg-secondary);border-radius:6px;border:1px solid var(--glass-border);"></div>
+              <div style="height:40px;background:var(--bg-secondary);border-radius:6px;border:1px solid var(--glass-border);"></div>
+            </div>
+            <div style="margin-top:8px;">
+              <div class="mock-bar" style="width:90%;background:var(--bg-secondary);"></div>
+              <div class="mock-bar" style="width:60%;background:var(--bg-secondary);"></div>
+            </div>
+            <span style="font-size:8px;color:var(--text-muted);display:block;margin-top:8px;">主内容区 (最大宽度 1200px)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 主视觉区 ===== -->
+    <section class="ds-section" id="hero-section">
+      <h2 class="ds-section__title">主视觉区</h2>
+      <p class="ds-section__desc">居中主视觉，使用钉钉进步体展示字体。36px 粗体标题 + 15px 副标题。</p>
+
+      <div class="demo-box" style="text-align:center;padding:40px 20px;">
+        <div style="font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--text-primary);line-height:1.3;letter-spacing:0.02em;">"你的 AI 数字员工"</div>
+        <div style="font-size:15px;color:var(--text-muted);margin-top:10px;">通过智能代理，自动化采购、补货和分销流程</div>
+        <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;">
+          <button class="btn btn--cta">立即开始 &rarr;</button>
+          <button class="btn btn--ghost">了解更多</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 使用指南 ===== -->
+    <section class="ds-section" id="usage">
+      <h2 class="ds-section__title">使用指南</h2>
+      <p class="ds-section__desc">如何在扩展页面和内容脚本中使用本设计系统。</p>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">1. 在扩展页面中使用</h3>
+        <div class="code-block"><code><span class="cm">&lt;!-- 添加到 &lt;head&gt; --&gt;</span>
+<span class="kw">&lt;link</span> <span class="fn">rel</span>=<span class="str">"stylesheet"</span> <span class="fn">href</span>=<span class="str">"design-tokens.css"</span><span class="kw">&gt;</span>
+
+<span class="cm">&lt;!-- 使用组件 --&gt;</span>
+<span class="kw">&lt;button</span> <span class="fn">class</span>=<span class="str">"btn btn--cta"</span><span class="kw">&gt;</span>立即开始 &amp;rarr;<span class="kw">&lt;/button&gt;</span>
+<span class="kw">&lt;div</span> <span class="fn">class</span>=<span class="str">"card"</span><span class="kw">&gt;</span>内容区域<span class="kw">&lt;/div&gt;</span></code></div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">2. 在内容脚本中使用（Shadow DOM）</h3>
+        <div class="code-block"><code><span class="cm">// 将设计令牌加载到 Shadow DOM</span>
+<span class="kw">async function</span> <span class="fn">loadDesignSystem</span>(shadowRoot) {
+  <span class="kw">const</span> url = chrome.runtime.<span class="fn">getURL</span>(<span class="str">'design-tokens.css'</span>);
+  <span class="kw">const</span> css = <span class="kw">await</span> <span class="fn">fetch</span>(url).<span class="fn">then</span>(r =&gt; r.<span class="fn">text</span>());
+  <span class="kw">const</span> sheet = <span class="kw">new</span> <span class="fn">CSSStyleSheet</span>();
+  sheet.<span class="fn">replaceSync</span>(css);
+  shadowRoot.adoptedStyleSheets = [sheet];
+}</code></div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">3. manifest.json 配置</h3>
+        <div class="code-block"><code><span class="str">"web_accessible_resources"</span>: [{
+  <span class="str">"resources"</span>: [<span class="str">"design-tokens.css"</span>],
+  <span class="str">"matches"</span>: [<span class="str">"&lt;all_urls&gt;"</span>]
+}]</code></div>
+      </div>
+
+      <div class="ds-subsection">
+        <h3 class="ds-subsection__title">4. 迁移检查清单</h3>
+        <div class="demo-box" style="max-width:460px;">
+          <div class="checklist-item"><div class="checklist-box"></div>在 popup.html 中添加 <code style="font-size:11px;background:var(--bg-secondary);padding:1px 4px;border-radius:3px;">&lt;link&gt;</code> 引用</div>
+          <div class="checklist-item"><div class="checklist-box"></div>移除旧的 <code style="font-size:11px;background:var(--bg-secondary);padding:1px 4px;border-radius:3px;">:root</code> 变量块</div>
+          <div class="checklist-item"><div class="checklist-box"></div>验证 popup 界面显示正常</div>
+          <div class="checklist-item"><div class="checklist-box"></div>在 manifest 中添加 <code style="font-size:11px;background:var(--bg-secondary);padding:1px 4px;border-radius:3px;">web_accessible_resources</code></div>
+          <div class="checklist-item"><div class="checklist-box"></div>将硬编码颜色替换为 Token 变量</div>
+          <div class="checklist-item"><div class="checklist-box"></div>新界面采用组件类名</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 弹窗交互
+    var mo = document.getElementById('modalOverlay');
+    document.getElementById('openModal').onclick = function() { mo.hidden = false; };
+    document.getElementById('closeModal').onclick = function() { mo.hidden = true; };
+    document.getElementById('cancelModal').onclick = function() { mo.hidden = true; };
+    mo.onclick = function(e) { if (e.target === mo) mo.hidden = true; };
+
+    // 导航滚动追踪
+    var links = document.querySelectorAll('.nav-link');
+    var sections = document.querySelectorAll('.ds-section');
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          links.forEach(function(l) { l.classList.remove('active'); });
+          var a = document.querySelector('.nav-link[href="#' + entry.target.id + '"]');
+          if (a) a.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-72px 0px -60% 0px' });
+    sections.forEach(function(s) { obs.observe(s); });
+
+    // 标签页/胶囊/芯片切换交互
+    document.querySelectorAll('.tab-bar, .tab-pills, .chip-bar').forEach(function(bar) {
+      bar.addEventListener('click', function(e) {
+        var item = e.target.closest('.tab-bar__item, .tab-pill, .chip');
+        if (!item) return;
+        bar.querySelectorAll('.tab-bar__item, .tab-pill, .chip').forEach(function(i) { i.classList.remove('active'); });
+        item.classList.add('active');
+      });
+    });
+
+    // 分页器交互
+    document.querySelectorAll('.pagination').forEach(function(pg) {
+      pg.addEventListener('click', function(e) {
+        var item = e.target.closest('.pagination__item');
+        if (!item || item.disabled) return;
+        pg.querySelectorAll('.pagination__item').forEach(function(i) { i.classList.remove('active'); });
+        item.classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>
